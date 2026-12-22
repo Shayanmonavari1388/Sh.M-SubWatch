@@ -1,7 +1,8 @@
 # Sh.M SubWatch
+![Sh.M SubWatch preview](docs/preview.svg)
 
-🌐 وب‌سایت / Web app: https://shayanmonavari1388.github.io/Sh.M-SubWatch/
-⬇️ دانلود مستقیم ZIP / Download ZIP: https://github.com/Shayanmonavari1388/Sh.M-SubWatch/archive/refs/heads/main.zip
+وب‌سایت / Web app: https://shayanmonavari1388.github.io/Sh.M-SubWatch/
+⬇دانلود مستقیم ZIP / Download ZIP: https://github.com/Shayanmonavari1388/Sh.M-SubWatch/archive/refs/heads/main.zip
 
 **مدیریت اشتراک‌ها و هزینه‌های نرم‌افزاری** — همه اشتراک‌هایت را یک‌جا ببین، مجموع ماهانه و سالانه را بدان و قبل از تمدید خبردار شو. فارسی و انگلیسی، روی **ویندوز و لینوکس**.
 
@@ -9,7 +10,7 @@
 
 ---
 
-## 🚀 ستاپ ساده (پیشنهادی) / Simple setup (recommended)
+## ستاپ ساده (پیشنهادی) / Simple setup (recommended)
 
 ### ویندوز / Windows
 1. فایل ZIP را دانلود و از حالت فشرده خارج کن.
@@ -31,7 +32,7 @@ That one line installs and shows your summary + alerts. Quick run without instal
 
 ---
 
-## 🪟 ستاپ حرفه‌ای ویندوز با Inno Setup / Professional Windows installer (Inno Setup)
+## ستاپ حرفه‌ای ویندوز با Inno Setup / Professional Windows installer (Inno Setup)
 
 فایل `Setup.exe` نهایی روی خود ویندوز ساخته می‌شود (روی لینوکس ساخته نمی‌شود): اول با PyInstaller فایل اجرایی برنامه و بعد با **Inno Setup Compiler** ستاپ حرفه‌ای (میان‌بر دسکتاپ و منوی استارت، حذف نصب، نصب بدون نیاز به ادمین) ساخته می‌شود. اسکریپت آماده در [`installer/subwatch.iss`](installer/subwatch.iss) و فایل PyInstaller در [`installer/subwatch.spec`](installer/subwatch.spec) هست.
 
@@ -126,7 +127,7 @@ py -3 -m unittest discover -s tests -v      # Windows
 ## نویسنده / Author
 
 **شایان منوری (Shayan Monavari)** — Sh.M Labs
-🌐 https://shayanmonavari.ir · GitHub: [@Shayanmonavari1388](https://github.com/Shayanmonavari1388)
+https://shayanmonavari.ir · GitHub: [@Shayanmonavari1388](https://github.com/Shayanmonavari1388)
 
 ## مجوز / License
 
