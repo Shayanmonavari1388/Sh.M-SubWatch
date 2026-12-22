@@ -4,118 +4,325 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sh.M SubWatch — مدیریت اشتراک‌ها</title>
+<meta name="description" content="SubWatch اشتراک‌ها و هزینه‌های نرم‌افزاری را یک‌جا نشان می‌دهد و قبل از تمدید خبر می‌دهد. رایگان، فارسی و انگلیسی، ویندوز و لینوکس.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#101216;--card:#1a1d24;--line:#2a2e38;--text:#f2f3f5;--muted:#9aa3b2;--accent:#3fae6a;--warn:#e0654a;--amber:#f2c14e}
-  *{box-sizing:border-box} body{margin:0;font-family:Tahoma,Vazirmatn,system-ui,sans-serif;background:var(--bg);color:var(--text)}
-  .wrap{max-width:920px;margin:0 auto;padding:24px 16px 48px}
-  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-  h1{font-size:28px;margin:8px 0} .sub{color:var(--muted);margin:0 0 20px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
-  input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#12141a;color:var(--text)}
-  button{border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:700}
-  .primary{background:var(--accent);color:#fff} .ghost{background:#242833;color:var(--text)}
-  .danger{background:transparent;color:var(--warn);border:1px solid var(--warn);padding:6px 10px}
-  .totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-  .total b{font-size:22px} .muted{color:var(--muted)} .warn{color:var(--amber)}
-  .row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
-  .row:last-child{border-bottom:0} .off{opacity:.45}
-  a{color:var(--accent)}
-  .hero{padding:28px 0 8px} .hero h2{font-size:34px;line-height:1.35;margin:10px 0}
-  .hero p{color:var(--muted);font-size:17px;line-height:1.9;max-width:760px}
-  .cta{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0} .cta a{padding:12px 18px;border-radius:12px;font-weight:700;text-decoration:none}
-  .cta .main{background:var(--accent);color:#fff} .cta .alt{background:#242833;color:var(--text)}
-  .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-  .feature{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;line-height:1.8}
-  .feature b{font-size:17px} .feature p{color:var(--muted);margin:6px 0 0}
-  .mock{background:#12141a;border:1px solid var(--line);border-radius:16px;padding:18px;line-height:2}
-  details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px;line-height:1.9}
-  summary{cursor:pointer;font-weight:700} code{background:#12141a;padding:2px 8px;border-radius:6px;direction:ltr;display:inline-block}
-  h2.sec{margin:30px 0 14px}
+:root{
+  --bg:#0a0c0e; --bg2:#0e1114; --panel:#12161a; --line:#1f262d; --line2:#2a333c;
+  --text:#eef1f4; --muted:#98a2ad; --faint:#6b7682; --brand:#34c47c; --brand-dim:#123526;
+  --warn:#e8b34b; --danger:#e0654a; --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:Vazirmatn,Inter,system-ui,Tahoma,sans-serif;font-size:16px;line-height:1.75;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1060px;margin:0 auto;padding:0 24px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(10,12,14,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--text)}
+.brand:hover{text-decoration:none}
+.brand svg{display:block}
+.nav-links{display:flex;align-items:center;gap:22px;font-size:14px}
+.nav-links a{color:var(--muted)}
+.nav-links a:hover{color:var(--text);text-decoration:none}
+.lang-btn{background:none;border:1px solid var(--line2);color:var(--muted);border-radius:8px;
+  padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.lang-btn:hover{color:var(--text);border-color:var(--faint)}
+
+/* hero */
+.hero{padding:88px 0 64px;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--brand);
+  border:1px solid var(--brand-dim);border-radius:999px;padding:4px 14px;margin-bottom:26px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--brand);display:block}
+.hero h1{font-size:clamp(34px,5.4vw,56px);line-height:1.3;font-weight:800;margin:0 auto 20px;max-width:820px;letter-spacing:-.01em}
+.hero p.lead{color:var(--muted);font-size:18px;line-height:1.95;max-width:680px;margin:0 auto 34px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 24px;border-radius:10px;
+  font-weight:700;font-size:15px;border:1px solid transparent;cursor:pointer;font-family:inherit}
+.btn:hover{text-decoration:none}
+.btn-main{background:var(--brand);color:#07130c}
+.btn-main:hover{background:#45d18c}
+.btn-alt{background:transparent;color:var(--text);border-color:var(--line2)}
+.btn-alt:hover{border-color:var(--faint)}
+.hero-note{color:var(--faint);font-size:13px;margin-top:18px}
+
+/* product window */
+.window{max-width:860px;margin:56px auto 0;text-align:start;background:var(--panel);
+  border:1px solid var(--line2);border-radius:var(--radius);overflow:hidden}
+.window-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);
+  color:var(--faint);font-size:12.5px}
+.dot{width:10px;height:10px;border-radius:50%;background:#2a333c}
+.window-body{padding:8px 22px 18px}
+.wrow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;
+  border-bottom:1px solid var(--line);flex-wrap:wrap}
+.wrow:last-child{border-bottom:0}
+.wname{font-weight:700}
+.wmeta{color:var(--muted);font-size:13.5px}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 11px;white-space:nowrap}
+.pill-soon{color:var(--warn);border:1px solid #4a3a17;background:#1d180b}
+.pill-ok{color:var(--brand);border:1px solid var(--brand-dim);background:#0c1a12}
+.wtotal{display:flex;justify-content:space-between;gap:14px;padding-top:16px;font-weight:800;font-size:17px;flex-wrap:wrap}
+.wtotal span:last-child{color:var(--brand)}
+
+/* sections */
+section.block{padding:72px 0 8px}
+.sec-head{max-width:640px;margin-bottom:40px}
+.sec-head h2{font-size:30px;font-weight:800;margin:0 0 10px;line-height:1.4}
+.sec-head p{color:var(--muted);margin:0}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line)}
+.feature{padding:30px 26px 30px 0;border-bottom:1px solid var(--line)}
+[dir="ltr"] .feature{padding:30px 0 30px 26px}
+.feature svg{color:var(--brand);display:block;margin-bottom:16px}
+.feature h3{font-size:16.5px;margin:0 0 8px;font-weight:700}
+.feature p{color:var(--muted);font-size:14.5px;margin:0;line-height:1.85}
+@media(max-width:820px){.features{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.features{grid-template-columns:1fr}.hero{padding-top:56px}}
+
+/* install */
+.install{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:720px){.install{grid-template-columns:1fr}}
+.os{border:1px solid var(--line);border-radius:var(--radius);padding:28px;background:var(--bg2)}
+.os h3{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:10px}
+.os h3 svg{color:var(--muted)}
+.os p{color:var(--muted);font-size:14.5px;margin:0 0 16px;line-height:1.9}
+code{font-family:ui-monospace,Consolas,monospace;font-size:13.5px;background:#0a0e11;
+  border:1px solid var(--line);border-radius:8px;padding:3px 10px;direction:ltr;display:inline-block;color:#c9d4de}
+.os .step{margin-bottom:12px;font-size:14.5px;color:var(--muted)}
+.os .step b{color:var(--text)}
+
+/* faq */
+.faq{border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line);padding:20px 4px}
+summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none;display:flex;justify-content:space-between;gap:14px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--faint);font-weight:400;font-size:20px;line-height:1.2}
+details[open] summary::after{content:"−"}
+details p{color:var(--muted);margin:12px 0 0;line-height:1.9;font-size:15px}
+
+/* tool */
+.tool-shell{border:1px solid var(--line2);border-radius:var(--radius);background:var(--panel);padding:28px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line2);
+  background:#0b0e11;color:var(--text);font:inherit;font-size:14.5px}
+input:focus,select:focus{outline:none;border-color:var(--brand)}
+.tool-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:20px}
+.total{border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;background:var(--bg2)}
+.total .cur{color:var(--muted);font-size:13px}
+.total b{font-size:26px;font-weight:800}
+.muted{color:var(--muted)} .warn{color:var(--warn)}
+.panel{border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;margin-bottom:20px;background:var(--bg2)}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 0;
+  border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row:last-child{border-bottom:0}
+.off{opacity:.42}
+.small-btn{background:none;border:1px solid var(--line2);color:var(--muted);border-radius:8px;
+  padding:5px 13px;font:inherit;font-size:13px;cursor:pointer}
+.small-btn:hover{color:var(--text)}
+.small-btn.danger{color:var(--danger);border-color:#4a2a22}
+footer{border-top:1px solid var(--line);margin-top:72px;padding:34px 0 44px;color:var(--faint);font-size:13.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--muted)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div><h1>Sh.M SubWatch</h1><p class="sub" id="tagline"></p></div>
-    <button class="ghost" id="langBtn" type="button">EN</button>
-  </header>
+<nav><div class="wrap">
+  <a class="brand" href="#">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="23" height="23" rx="6" stroke="#34c47c" stroke-width="2"/><path d="M7 13.5a6 6 0 1 1 1.8 4.2" stroke="#34c47c" stroke-width="2" stroke-linecap="round"/><path d="M6.5 18.5v-4h4" stroke="#34c47c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Sh.M SubWatch
+  </a>
+  <div class="nav-links">
+    <a href="#features" id="navFeatures"></a>
+    <a href="#install" id="navInstall"></a>
+    <a href="#tool" id="navTool"></a>
+    <a href="https://github.com/Shayanmonavari1388/Sh.M-SubWatch">GitHub</a>
+    <button class="lang-btn" id="langBtn" type="button">EN</button>
+  </div>
+</div></nav>
 
+<main class="wrap">
   <div id="landing"></div>
-  <h2 class="sec" id="toolTitle"></h2>
-  <section class="card">
-    <div class="grid">
-      <div><label id="lName"></label><input id="name" placeholder="Netflix"></div>
-      <div><label id="lAmount"></label><input id="amount" type="number" min="0" step="any" placeholder="20"></div>
-      <div><label id="lCurrency"></label><select id="currency">
-        <option value="IRT">تومان / Toman</option><option value="IRR">ریال / Rial</option><option value="USD">دلار / USD</option>
-      </select></div>
-      <div><label id="lPeriod"></label><select id="period">
-        <option value="monthly"></option><option value="yearly"></option><option value="weekly"></option>
-      </select></div>
-      <div><label id="lRenewal"></label><input id="renewal" type="date"></div>
-      <div><label id="lCategory"></label><input id="category" placeholder="streaming"></div>
-    </div>
-    <p><button class="primary" id="addBtn" type="button"></button>
-       <button class="ghost" id="exportBtn" type="button"></button></p>
-  </section>
 
-  <section class="totals" id="totals"></section>
-  <section class="card" id="alerts"></section>
-  <section class="card">
-    <input id="search" style="margin-bottom:8px">
-    <div id="list"></div>
+  <section class="block" id="tool">
+    <div class="sec-head"><h2 id="toolTitle"></h2><p id="toolSub"></p></div>
+    <div class="tool-shell">
+      <div class="grid">
+        <div><label id="lName"></label><input id="name" placeholder="Netflix"></div>
+        <div><label id="lAmount"></label><input id="amount" type="number" min="0" step="any" placeholder="20"></div>
+        <div><label id="lCurrency"></label><select id="currency">
+          <option value="IRT">تومان / Toman</option><option value="IRR">ریال / Rial</option><option value="USD">دلار / USD</option>
+        </select></div>
+        <div><label id="lPeriod"></label><select id="period">
+          <option value="monthly"></option><option value="yearly"></option><option value="weekly"></option>
+        </select></div>
+        <div><label id="lRenewal"></label><input id="renewal" type="date"></div>
+        <div><label id="lCategory"></label><input id="category" placeholder="streaming"></div>
+      </div>
+      <div class="tool-actions">
+        <button class="btn btn-main" id="addBtn" type="button"></button>
+        <button class="btn btn-alt" id="exportBtn" type="button"></button>
+      </div>
+    </div>
+    <div class="totals" id="totals"></div>
+    <div class="panel" id="alerts"></div>
+    <div class="panel">
+      <input id="search" style="margin-bottom:6px">
+      <div id="list"></div>
+    </div>
   </section>
-  <p class="muted" id="footer"></p>
-</div>
+</main>
+
+<footer><div class="wrap">
+  <span id="footer"></span>
+  <span><a href="https://shayanmonavari.ir">shayanmonavari.ir</a> · <a href="https://github.com/Shayanmonavari1388/Sh.M-SubWatch">GitHub</a></span>
+</div></footer>
+
 <script>
 const KEY="Sh.M-SubWatch-v1";
 let lang=localStorage.getItem(KEY+"-lang")||"fa";
 let subs=JSON.parse(localStorage.getItem(KEY)||"[]");
+const I={
+ bell:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>',
+ sum:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+ folder:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+ save:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+ monitor:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>',
+ globe:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+ win:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5 11 4.5v7H4zM13 4.3 20 3.5v8h-7zM4 13.5h7V20l-7-1zM13 13.5h7v7l-7-.8z"/></svg>',
+ linux:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 7 5 5-5 5M12 17h7"/><rect x="2.5" y="3.5" width="19" height="17" rx="2.5"/></svg>',
+ dl:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 20h16"/></svg>'
+};
+const ZIP="https://github.com/Shayanmonavari1388/Sh.M-SubWatch/archive/refs/heads/main.zip";
+const REPO="https://github.com/Shayanmonavari1388/Sh.M-SubWatch";
+function landing(t){return `
+<section class="hero">
+  <span class="eyebrow"><i></i>${t.eyebrow}</span>
+  <h1>${t.h1}</h1>
+  <p class="lead">${t.lead}</p>
+  <div class="cta">
+    <a class="btn btn-main" href="${ZIP}">${I.dl}${t.download}</a>
+    <a class="btn btn-alt" href="#tool">${t.tryOnline}</a>
+    <a class="btn btn-alt" href="${REPO}">${t.github}</a>
+  </div>
+  <p class="hero-note">${t.heroNote}</p>
+  <div class="window">
+    <div class="window-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-inline-start:8px">Sh.M SubWatch</span></div>
+    <div class="window-body">
+      ${t.sample.map(s=>`<div class="wrow"><div><div class="wname">${s[0]}</div><div class="wmeta">${s[1]}</div></div><span class="pill ${s[3]}">${s[2]}</span></div>`).join("")}
+      <div class="wtotal"><span>${t.sampleTotalLabel}</span><span>${t.sampleTotal}</span></div>
+    </div>
+  </div>
+</section>
+<section class="block" id="features">
+  <div class="sec-head"><h2>${t.featuresTitle}</h2><p>${t.featuresSub}</p></div>
+  <div class="features">
+    ${t.features.map(f=>`<div class="feature">${I[f[0]]}<h3>${f[1]}</h3><p>${f[2]}</p></div>`).join("")}
+  </div>
+</section>
+<section class="block" id="install">
+  <div class="sec-head"><h2>${t.installTitle}</h2><p>${t.installSub}</p></div>
+  <div class="install">
+    <div class="os"><h3>${I.win}${t.winTitle}</h3><p>${t.winText}</p>
+      <div class="step"><b>۱.</b> ${t.winStep1}</div>
+      <div class="step"><b>۲.</b> ${t.winStep2} <code>install.bat</code></div>
+      <div class="step"><b>۳.</b> ${t.winStep3} <code>installer/subwatch.iss</code></div>
+    </div>
+    <div class="os"><h3>${I.linux}${t.linuxTitle}</h3><p>${t.linuxText}</p>
+      <div class="step"><b>۱.</b> ${t.linuxStep1}</div>
+      <div class="step"><b>۲.</b> <code>bash install.sh</code></div>
+      <div class="step"><b>۳.</b> ${t.linuxStep3} <code>run.sh</code></div>
+    </div>
+  </div>
+</section>
+<section class="block">
+  <div class="sec-head"><h2>${t.faqTitle}</h2></div>
+  <div class="faq">${t.faq.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join("")}</div>
+</section>`;}
 const T={
- fa:{dir:"rtl",landing:`<section class="hero"><span class="warn">Sh.M Labs</span><h2>اشتراک‌هایت را گم نکن؛ قبل از تمدید خبردار شو</h2><p>SubWatch همه اشتراک‌ها و هزینه‌های نرم‌افزاری‌ات را یک‌جا نشان می‌دهد: چقدر ماهانه و سالانه می‌پردازی، کدام اشتراک نزدیک تمدید است و کجا داری برای چیزی که استفاده نمی‌کنی پول می‌دهی. رایگان، فارسی و انگلیسی، برای ویندوز و لینوکس.</p><div class="cta"><a class="main" href="https://github.com/Shayanmonavari1388/Sh.M-SubWatch/archive/refs/heads/main.zip">⬇️ دانلود ZIP</a><a class="alt" href="https://github.com/Shayanmonavari1388/Sh.M-SubWatch">مشاهده در GitHub</a><a class="alt" href="#toolTitle">استفاده آنلاین در همین صفحه</a></div></section>
-  <h2 class="sec">قابلیت‌ها</h2><div class="features">
-  <div class="feature"><b>🔔 هشدار تمدید</b><p>تمدیدهای ۷ روز آینده را جلویت می‌گذارد تا قبل از کم‌شدن پول تصمیم بگیری.</p></div>
-  <div class="feature"><b>💰 مجموع هزینه‌ها</b><p>هزینه ماهانه و سالانه هر ارز جدا: ریال، تومان و دلار، با دوره هفتگی، ماهانه و سالانه.</p></div>
-  <div class="feature"><b>🗂️ دسته‌بندی و جست‌وجو</b><p>اشتراک‌ها را دسته‌بندی کن، جست‌وجو کن و گزارش هر دسته را ببین.</p></div>
-  <div class="feature"><b>📤 خروجی و پشتیبان</b><p>خروجی CSV و JSON و پشتیبان دیتابیس؛ داده‌ها روی سیستم خودت می‌مانند.</p></div>
-  <div class="feature"><b>🪟🐧 ویندوز و لینوکس</b><p>ستاپ ساده ویندوز با Inno Setup و نصب یک‌خطی لینوکس.</p></div>
-  <div class="feature"><b>🌐 فارسی و انگلیسی</b><p>رابط راست‌چین فارسی و انگلیسی، هم در نرم‌افزار هم در نسخه وب.</p></div></div>
-  <h2 class="sec">نمایش نمونه</h2><div class="mock">Netflix — ۲۰ دلار / ماهانه · تمدید: ۳ روز دیگر ⚠️<br>هاست سایت — ۱٬۲۰۰٬۰۰۰ تومان / سالانه · تمدید: ۴۰ روز دیگر<br><b>مجموع ماهانه: ۲۰ دلار + ۱۰۰٬۰۰۰ تومان</b></div>
-  <h2 class="sec">نصب ساده</h2><div class="card"><p><b>ویندوز:</b> ZIP را دانلود و باز کن، روی <code>install.bat</code> دوبار کلیک کن؛ برای ستاپ حرفه‌ای اسکریپت Inno Setup در پوشه <code>installer</code> آماده است.</p><p><b>لینوکس:</b> <code>bash install.sh</code> را اجرا کن.</p><p><b>بدون نصب:</b> همین صفحه، پایین‌تر، نسخه وب است و داده‌ها فقط در مرورگر خودت ذخیره می‌شوند.</p></div>
-  <h2 class="sec">سوالات متداول</h2>
-  <details><summary>SubWatch رایگان است؟</summary>بله، متن‌باز و رایگان است و روی سیستم خودت اجرا می‌شود.</details>
-  <details><summary>داده‌هایم کجا ذخیره می‌شوند؟</summary>در نسخه دسکتاپ در دیتابیس SQLite روی سیستم خودت و در نسخه وب فقط در مرورگر خودت؛ جایی ارسال نمی‌شوند.</details>
-  <details><summary>چه ارز و دوره‌هایی دارد؟</summary>ریال، تومان و دلار با دوره هفتگی، ماهانه و سالانه.</details>
-  <p class="muted">ساخته شایان منوری — Sh.M Labs · <a href="https://shayanmonavari.ir">shayanmonavari.ir</a></p>`,tool:"ابزار آنلاین SubWatch",tag:"اشتراک‌ها و هزینه‌های نرم‌افزاری‌ات را یک‌جا ببین؛ قبل از تمدید خبردار شو.",
+ fa:{dir:"rtl",navFeatures:"قابلیت‌ها",navInstall:"نصب",navTool:"ابزار آنلاین",
+  eyebrow:"Sh.M Labs · رایگان و متن‌باز",
+  h1:"اشتراک‌هایت را گم نکن؛ قبل از تمدید خبردار شو",
+  lead:"SubWatch همه اشتراک‌ها و هزینه‌های نرم‌افزاری‌ات را یک‌جا نشان می‌دهد: ماهانه و سالانه چقدر می‌پردازی، کدام اشتراک نزدیک تمدید است و کجا داری برای چیزی که دیگر استفاده نمی‌کنی پول می‌دهی.",
+  download:"دانلود برای ویندوز و لینوکس",tryOnline:"استفاده آنلاین",github:"مشاهده در GitHub",
+  heroNote:"بدون حساب کاربری · داده‌ها روی سیستم خودت می‌مانند · فارسی و انگلیسی",
+  sample:[["Netflix","۲۰ دلار · ماهانه","تمدید تا ۳ روز دیگر","pill-soon"],
+          ["هاست سایت","۱٬۲۰۰٬۰۰۰ تومان · سالانه","تمدید تا ۴۰ روز دیگر","pill-ok"],
+          ["دامنه shayanmonavari.ir","۴۵۰٬۰۰۰ تومان · سالانه","تمدید تا ۹۰ روز دیگر","pill-ok"]],
+  sampleTotalLabel:"مجموع هزینه ماهانه",sampleTotal:"۲۰ دلار + ۱۳۷٬۵۰۰ تومان",
+  featuresTitle:"هرچه برای کنترل اشتراک‌ها لازم داری",
+  featuresSub:"یک ابزار کوچک و دقیق، ساخته‌شده برای همان لحظه‌ای که پول بی‌خبر از حسابت کم می‌شود.",
+  features:[["bell","هشدار تمدید","تمدیدهای هفت روز آینده جلویت قرار می‌گیرند تا قبل از کم‌شدن پول، آگاهانه تصمیم بگیری: نگه دار یا لغو کن."],
+    ["sum","مجموع واقعی هزینه‌ها","هزینه ماهانه و سالانه هر ارز جدا محاسبه می‌شود؛ ریال، تومان و دلار، با دوره هفتگی، ماهانه و سالانه."],
+    ["folder","دسته‌بندی و جست‌وجو","اشتراک‌ها را دسته‌بندی کن، سریع پیدایشان کن و ببین هر دسته چقدر از بودجه‌ات را می‌خورد."],
+    ["save","خروجی و پشتیبان","خروجی CSV و JSON و پشتیبان دیتابیس. داده‌ها روی سیستم خودت‌اند و جایی ارسال نمی‌شوند."],
+    ["monitor","ویندوز و لینوکس","ستاپ ساده ویندوز با Inno Setup و نصب یک‌خطی در لینوکس؛ بدون وابستگی سنگین."],
+    ["globe","فارسی و انگلیسی","رابط راست‌چین فارسی و انگلیسی، هم در نسخه دسکتاپ و هم در نسخه وب همین صفحه."]],
+  installTitle:"نصب ساده، در کمتر از یک دقیقه",
+  installSub:"فایل ZIP را دانلود کن و طبق سیستم‌عاملت ادامه بده. برای استفاده فوری، نسخه آنلاین پایین همین صفحه هم هست.",
+  winTitle:"ویندوز",winText:"نصب با دوبار کلیک، بدون نیاز به دانش فنی.",
+  winStep1:"ZIP را دانلود و از حالت فشرده خارج کن.",winStep2:"روی این فایل دوبار کلیک کن:",winStep3:"برای ستاپ حرفه‌ای، اسکریپت Inno Setup آماده است:",
+  linuxTitle:"لینوکس",linuxText:"یک دستور کافی است؛ بقیه‌اش خودکار انجام می‌شود.",
+  linuxStep1:"ZIP را دانلود و باز کن، بعد در پوشه‌اش اجرا کن:",linuxStep3:"برای اجرای بعدی:",
+  faqTitle:"سوالات متداول",
+  faq:[["SubWatch رایگان است؟","بله. متن‌باز و رایگان است و روی سیستم خودت اجرا می‌شود؛ هیچ اشتراکی برای خود SubWatch پرداخت نمی‌کنی."],
+    ["داده‌هایم کجا ذخیره می‌شوند؟","در نسخه دسکتاپ، در یک دیتابیس SQLite روی سیستم خودت. در نسخه وب، فقط در مرورگر خودت. هیچ داده‌ای به سروری ارسال نمی‌شود."],
+    ["چه ارز و دوره‌هایی پشتیبانی می‌شود؟","ریال، تومان و دلار، با دوره‌های هفتگی، ماهانه و سالانه. مجموع هر ارز جدا نشان داده می‌شود تا عددها با هم قاطی نشوند."],
+    ["نسخه وب با نسخه دسکتاپ چه فرقی دارد؟","نسخه وب برای استفاده سریع در مرورگر است. نسخه دسکتاپ دیتابیس محلی، گزارش دسته‌ها، خروجی CSV و پشتیبان کامل دارد."]],
+  tool:"ابزار آنلاین SubWatch",toolSub:"همین‌جا اشتراک‌هایت را ثبت کن؛ داده‌ها فقط در مرورگر خودت ذخیره می‌شوند.",
   name:"نام اشتراک",amount:"مبلغ",currency:"ارز",period:"دوره",renewal:"تاریخ تمدید بعدی",category:"دسته",
-  add:"افزودن اشتراک",export:"خروجی JSON",monthly:"ماهانه",yearly:"سالانه",alerts:"⚠️ تمدیدهای ۷ روز آینده",
-  noAlerts:"تمدید نزدیکی در ۷ روز آینده نیست. ✅",search:"جست‌وجو…",empty:"هنوز اشتراکی ثبت نشده است.",
-  del:"حذف",off:"غیرفعال",on:"فعال",today:"امروز",tomorrow:"فردا",inDays:n=>n+" روز دیگر",overdue:n=>n+" روز گذشته!",
+  add:"افزودن اشتراک",export:"خروجی JSON",monthly:"ماهانه",yearly:"سالانه",
+  alerts:"تمدیدهای هفت روز آینده",noAlerts:"تمدید نزدیکی در هفت روز آینده نیست.",
+  search:"جست‌وجو در اشتراک‌ها…",empty:"هنوز اشتراکی ثبت نشده است. اولین اشتراکت را بالا اضافه کن.",
+  del:"حذف",off:"غیرفعال",on:"فعال",today:"امروز",tomorrow:"فردا",
+  inDays:n=>n+" روز دیگر",overdue:n=>n+" روز گذشته",
   periods:{weekly:"هفتگی",monthly:"ماهانه",yearly:"سالانه"},currencies:{IRR:"ریال",IRT:"تومان",USD:"دلار"},
-  footer:'داده‌ها فقط در مرورگر خودت ذخیره می‌شوند (localStorage). نسخه دسکتاپ: <a href="https://github.com/Shayanmonavari1388/Sh.M-SubWatch">GitHub</a> · <a href="https://github.com/Shayanmonavari1388/Sh.M-SubWatch/archive/refs/heads/main.zip">دانلود ZIP</a> · شایان منوری — Sh.M Labs · <a href="https://shayanmonavari.ir">shayanmonavari.ir</a>'},
- en:{dir:"ltr",landing:`<section class="hero"><span class="warn">Sh.M Labs</span><h2>Never lose track of a subscription again</h2><p>SubWatch shows all your subscriptions and software costs in one place: what you pay monthly and yearly, what renews soon, and where you pay for things you no longer use. Free, Persian and English, for Windows and Linux.</p><div class="cta"><a class="main" href="https://github.com/Shayanmonavari1388/Sh.M-SubWatch/archive/refs/heads/main.zip">⬇️ Download ZIP</a><a class="alt" href="https://github.com/Shayanmonavari1388/Sh.M-SubWatch">View on GitHub</a><a class="alt" href="#toolTitle">Use it online on this page</a></div></section>
-  <h2 class="sec">Features</h2><div class="features">
-  <div class="feature"><b>🔔 Renewal alerts</b><p>Renewals in the next 7 days, up front, before money leaves your account.</p></div>
-  <div class="feature"><b>💰 Cost totals</b><p>Monthly and yearly totals per currency: Rial, Toman and USD, weekly, monthly or yearly.</p></div>
-  <div class="feature"><b>🗂️ Categories & search</b><p>Organize subscriptions, search them and see per-category reports.</p></div>
-  <div class="feature"><b>📤 Export & backup</b><p>CSV/JSON export and database backup; your data stays on your machine.</p></div>
-  <div class="feature"><b>🪟🐧 Windows & Linux</b><p>Simple Windows setup with Inno Setup and one-line Linux install.</p></div>
-  <div class="feature"><b>🌐 Persian & English</b><p>RTL Persian and English UI, in the app and on the web.</p></div></div>
-  <h2 class="sec">Sample</h2><div class="mock">Netflix — $20 / monthly · renews in 3 days ⚠️<br>Site hosting — 1,200,000 Toman / yearly · renews in 40 days<br><b>Monthly total: $20 + 100,000 Toman</b></div>
-  <h2 class="sec">Simple install</h2><div class="card"><p><b>Windows:</b> download and unzip, double-click <code>install.bat</code>; the Inno Setup script in <code>installer/</code> builds a professional setup.</p><p><b>Linux:</b> run <code>bash install.sh</code>.</p><p><b>No install:</b> the web version below runs in your browser and stores data only there.</p></div>
-  <h2 class="sec">FAQ</h2>
-  <details><summary>Is SubWatch free?</summary>Yes, it is open source and runs on your own machine.</details>
-  <details><summary>Where is my data stored?</summary>In a local SQLite database on desktop, and only in your browser on the web. Nothing is sent anywhere.</details>
-  <details><summary>Which currencies and periods?</summary>Rial, Toman and USD, with weekly, monthly and yearly periods.</details>
-  <p class="muted">By Shayan Monavari — Sh.M Labs · <a href="https://shayanmonavari.ir">shayanmonavari.ir</a></p>`,tool:"SubWatch online tool",tag:"See all your subscriptions and software costs in one place; get warned before renewal.",
+  footer:"Sh.M SubWatch · ساخته شایان منوری — Sh.M Labs"},
+ en:{dir:"ltr",navFeatures:"Features",navInstall:"Install",navTool:"Online tool",
+  eyebrow:"Sh.M Labs · Free and open source",
+  h1:"Never lose track of a subscription again",
+  lead:"SubWatch shows all your subscriptions and software costs in one place: what you pay monthly and yearly, what renews soon, and where you are still paying for things you no longer use.",
+  download:"Download for Windows & Linux",tryOnline:"Use it online",github:"View on GitHub",
+  heroNote:"No account needed · Your data stays on your machine · Persian and English",
+  sample:[["Netflix","$20 · monthly","Renews in 3 days","pill-soon"],
+          ["Site hosting","1,200,000 Toman · yearly","Renews in 40 days","pill-ok"],
+          ["Domain shayanmonavari.ir","450,000 Toman · yearly","Renews in 90 days","pill-ok"]],
+  sampleTotalLabel:"Total monthly cost",sampleTotal:"$20 + 137,500 Toman",
+  featuresTitle:"Everything you need to stay in control",
+  featuresSub:"A small, precise tool built for the moment money leaves your account without warning.",
+  features:[["bell","Renewal alerts","Renewals in the next seven days, up front, so you decide before the charge: keep it or cancel it."],
+    ["sum","True cost totals","Monthly and yearly totals per currency — Rial, Toman and USD — across weekly, monthly and yearly periods."],
+    ["folder","Categories and search","Organize subscriptions, find them fast, and see how much each category eats from your budget."],
+    ["save","Export and backup","CSV and JSON export plus database backup. Your data stays on your machine and is never sent anywhere."],
+    ["monitor","Windows and Linux","A simple Windows setup built with Inno Setup and a one-line Linux install, with no heavy dependencies."],
+    ["globe","Persian and English","A proper RTL Persian interface alongside English, on desktop and in the web version on this page."]],
+  installTitle:"Installed in under a minute",
+  installSub:"Download the ZIP and follow your operating system. For instant use, the online version is further down this page.",
+  winTitle:"Windows",winText:"Double-click install, no technical knowledge needed.",
+  winStep1:"Download and unzip the ZIP file.",winStep2:"Double-click:",winStep3:"For a professional setup, the Inno Setup script is ready:",
+  linuxTitle:"Linux",linuxText:"One command is enough; the rest is automatic.",
+  linuxStep1:"Download and unzip, then run inside the folder:",linuxStep3:"To run it again later:",
+  faqTitle:"Frequently asked questions",
+  faq:[["Is SubWatch free?","Yes. It is open source, free, and runs on your own machine — there is no subscription for SubWatch itself."],
+    ["Where is my data stored?","On desktop, in a local SQLite database on your machine. On the web, only in your browser. Nothing is sent to a server."],
+    ["Which currencies and periods are supported?","Rial, Toman and USD, with weekly, monthly and yearly periods. Totals are shown per currency so numbers never mix."],
+    ["How is the web version different?","The web version is for quick use in the browser. The desktop version adds a local database, category reports, CSV export and full backup."]],
+  tool:"SubWatch online tool",toolSub:"Add your subscriptions right here; data is stored only in your own browser.",
   name:"Subscription name",amount:"Amount",currency:"Currency",period:"Period",renewal:"Next renewal date",category:"Category",
-  add:"Add subscription",export:"Export JSON",monthly:"Monthly",yearly:"Yearly",alerts:"⚠️ Renewals in the next 7 days",
-  noAlerts:"No renewals in the next 7 days. ✅",search:"Search…",empty:"No subscriptions yet.",
-  del:"Delete",off:"Disable",on:"Enable",today:"today",tomorrow:"tomorrow",inDays:n=>"in "+n+" days",overdue:n=>n+" days overdue!",
+  add:"Add subscription",export:"Export JSON",monthly:"Monthly",yearly:"Yearly",
+  alerts:"Renewals in the next seven days",noAlerts:"No renewals in the next seven days.",
+  search:"Search subscriptions…",empty:"No subscriptions yet. Add your first one above.",
+  del:"Delete",off:"Disable",on:"Enable",today:"today",tomorrow:"tomorrow",
+  inDays:n=>"in "+n+" days",overdue:n=>n+" days overdue",
   periods:{weekly:"Weekly",monthly:"Monthly",yearly:"Yearly"},currencies:{IRR:"Rial",IRT:"Toman",USD:"USD"},
-  footer:'Data stays in your own browser (localStorage). Desktop version: <a href="https://github.com/Shayanmonavari1388/Sh.M-SubWatch">GitHub</a> · <a href="https://github.com/Shayanmonavari1388/Sh.M-SubWatch/archive/refs/heads/main.zip">Download ZIP</a> · Shayan Monavari — Sh.M Labs · <a href="https://shayanmonavari.ir">shayanmonavari.ir</a>'}
+  footer:"Sh.M SubWatch · By Shayan Monavari — Sh.M Labs"}
 };
 const perYear={weekly:52,monthly:12,yearly:1};
 const $=id=>document.getElementById(id);
@@ -128,28 +335,31 @@ function render(){
   const t=T[lang];
   document.documentElement.lang=lang;document.documentElement.dir=t.dir;
   $("langBtn").textContent=lang==="fa"?"EN":"فارسی";
-  $("tagline").textContent=t.tag;$("landing").innerHTML=t.landing;$("toolTitle").textContent=t.tool;$("lName").textContent=t.name;$("lAmount").textContent=t.amount;
+  $("navFeatures").textContent=t.navFeatures;$("navInstall").textContent=t.navInstall;$("navTool").textContent=t.navTool;
+  $("landing").innerHTML=landing(t);
+  $("toolTitle").textContent=t.tool;$("toolSub").textContent=t.toolSub;
+  $("lName").textContent=t.name;$("lAmount").textContent=t.amount;
   $("lCurrency").textContent=t.currency;$("lPeriod").textContent=t.period;$("lRenewal").textContent=t.renewal;
   $("lCategory").textContent=t.category;$("addBtn").textContent=t.add;$("exportBtn").textContent=t.export;
-  $("search").placeholder=t.search;$("footer").innerHTML=t.footer;
+  $("search").placeholder=t.search;$("footer").textContent=t.footer;
   [...$("period").options].forEach(o=>o.textContent=t.periods[o.value]);
   const totals={};
   subs.filter(s=>s.active).forEach(s=>{const b=totals[s.currency]||(totals[s.currency]={m:0,y:0,n:0});
     b.m+=s.amount*perYear[s.period]/12;b.y+=s.amount*perYear[s.period];b.n++;});
   $("totals").innerHTML=Object.entries(totals).map(([cur,b])=>
-    `<div class="card total"><div class="muted">${t.currencies[cur]}</div><b>${fmt(b.m)}</b> ${t.monthly}<br><span class="muted">${fmt(b.y)} ${t.yearly} · ${b.n}</span></div>`).join("");
+    `<div class="total"><div class="cur">${t.currencies[cur]}</div><b>${fmt(b.m)}</b> ${t.monthly}<br><span class="muted">${fmt(b.y)} ${t.yearly} · ${b.n}</span></div>`).join("");
   const due=subs.filter(s=>s.active&&daysLeft(s)!==null&&daysLeft(s)<=7).sort((a,b)=>daysLeft(a)-daysLeft(b));
   $("alerts").innerHTML="<b>"+t.alerts+"</b>"+(due.length?due.map(s=>
     `<div class="row"><span>${s.name} — ${fmt(s.amount)} ${t.currencies[s.currency]}</span><span class="warn">${s.next_renewal} (${when(daysLeft(s))})</span></div>`).join("")
-    :`<p class="muted">${t.noAlerts}</p>`);
+    :`<p class="muted" style="margin:8px 0 0">${t.noAlerts}</p>`);
   const q=$("search").value.trim().toLowerCase();
   const shown=subs.filter(s=>!q||(s.name+" "+s.category).toLowerCase().includes(q));
   $("list").innerHTML=shown.length?shown.map(s=>{const i=subs.indexOf(s);return `
     <div class="row ${s.active?"":"off"}"><span><b>${s.name}</b> — ${fmt(s.amount)} ${t.currencies[s.currency]} / ${t.periods[s.period]}
     <br><span class="muted">${s.next_renewal||"-"} · ${s.category||"other"}</span></span>
-    <span><button class="ghost" onclick="toggleSub(${i})">${s.active?t.off:t.on}</button>
-    <button class="danger" onclick="delSub(${i})">${t.del}</button></span></div>`;}).join("")
-    :`<p class="muted">${t.empty}</p>`;
+    <span><button class="small-btn" onclick="toggleSub(${i})">${s.active?t.off:t.on}</button>
+    <button class="small-btn danger" onclick="delSub(${i})">${t.del}</button></span></div>`;}).join("")
+    :`<p class="muted" style="margin:8px 0 0">${t.empty}</p>`;
 }
 window.toggleSub=i=>{subs[i].active=!subs[i].active;save();render();};
 window.delSub=i=>{subs.splice(i,1);save();render();};
