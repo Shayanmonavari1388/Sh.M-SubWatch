@@ -1,0 +1,133 @@
+# Sh.M SubWatch
+
+🌐 وب‌سایت / Web app: https://shayanmonavari1388.github.io/Sh.M-SubWatch/
+⬇️ دانلود مستقیم ZIP / Download ZIP: https://github.com/Shayanmonavari1388/Sh.M-SubWatch/archive/refs/heads/main.zip
+
+**مدیریت اشتراک‌ها و هزینه‌های نرم‌افزاری** — همه اشتراک‌هایت را یک‌جا ببین، مجموع ماهانه و سالانه را بدان و قبل از تمدید خبردار شو. فارسی و انگلیسی، روی **ویندوز و لینوکس**.
+
+**Subscription & software-cost manager** — see every subscription in one place, know your monthly/yearly totals, and get warned before renewals. Persian (RTL) and English, on **Windows and Linux**.
+
+---
+
+## 🚀 ستاپ ساده (پیشنهادی) / Simple setup (recommended)
+
+### ویندوز / Windows
+1. فایل ZIP را دانلود و از حالت فشرده خارج کن.
+2. روی **`install.bat`** دوبار کلیک کن. همین! خودش نصب می‌کند و مجموع و هشدارهای تمدید را نشان می‌دهد.
+   (اگر پایتون نداشته باشی، خودش صفحه دانلود پایتون را باز می‌کند؛ هنگام نصب پایتون تیک **Add python.exe to PATH** را بزن و دوباره `install.bat` را اجرا کن.)
+3. بعد از آن هر وقت خواستی روی **`run.bat`** دوبار کلیک کن.
+
+1. Download and unzip the ZIP.
+2. Double-click **`install.bat`** — that's it. It installs SubWatch and shows your summary + renewal alerts.
+3. Afterwards, double-click **`run.bat`** any time.
+
+### لینوکس / Linux
+```bash
+bash install.sh
+```
+همین یک خط نصب می‌کند و مجموع و هشدارها را نشان می‌دهد. اجرای سریع بدون نصب: `bash run.sh`
+
+That one line installs and shows your summary + alerts. Quick run without installing: `bash run.sh`
+
+---
+
+## 🪟 ستاپ حرفه‌ای ویندوز با Inno Setup / Professional Windows installer (Inno Setup)
+
+فایل `Setup.exe` نهایی روی خود ویندوز ساخته می‌شود (روی لینوکس ساخته نمی‌شود): اول با PyInstaller فایل اجرایی برنامه و بعد با **Inno Setup Compiler** ستاپ حرفه‌ای (میان‌بر دسکتاپ و منوی استارت، حذف نصب، نصب بدون نیاز به ادمین) ساخته می‌شود. اسکریپت آماده در [`installer/subwatch.iss`](installer/subwatch.iss) و فایل PyInstaller در [`installer/subwatch.spec`](installer/subwatch.spec) هست.
+
+The final `Setup.exe` is built on Windows itself: PyInstaller builds the app exe, then **Inno Setup Compiler** builds the professional installer (desktop/Start-menu shortcuts, uninstaller, no-admin per-user install). Ready-made script: [`installer/subwatch.iss`](installer/subwatch.iss), PyInstaller spec: [`installer/subwatch.spec`](installer/subwatch.spec).
+
+```bat
+py -3 -m pip install pyinstaller
+py -3 -m PyInstaller installer\subwatch.spec
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\subwatch.iss
+```
+نتیجه: `dist\ShM-SubWatch-Setup.exe` — Inno Setup 6 را از https://jrsoftware.org/isinfo.php بگیر. برای زبان فارسی ستاپ، فایل `Farsi.isl` را از https://jrsoftware.org/files/istrans/ کنار اسکریپت بگذار و خط مربوطه را در اسکریپت فعال کن.
+
+Result: `dist\ShM-SubWatch-Setup.exe`. Get Inno Setup 6 from https://jrsoftware.org/isinfo.php. For a Persian installer UI, put `Farsi.isl` from https://jrsoftware.org/files/istrans/ next to the script and uncomment its line.
+
+---
+
+## روش دستی / Manual install
+
+پیش‌نیاز: Python 3.12+ — بدون هیچ وابستگی خارجی.
+Requirement: Python 3.12+ — zero external dependencies.
+
+**Windows (PowerShell):**
+```powershell
+git clone https://github.com/Shayanmonavari1388/Sh.M-SubWatch.git
+cd Sh.M-SubWatch
+py -3 -m pip install .
+subwatch summary
+```
+اجرای مستقیم بدون نصب: `$env:PYTHONPATH="src"; py -3 -m subwatch summary`
+
+**Linux:**
+```bash
+git clone https://github.com/Shayanmonavari1388/Sh.M-SubWatch.git
+cd Sh.M-SubWatch
+python3 -m pip install --user .
+subwatch summary
+```
+اجرای مستقیم بدون نصب: `PYTHONPATH=src python3 -m subwatch summary`
+
+دیتابیس به‌صورت خودکار در پوشه کاربر ساخته می‌شود — ویندوز: `%APPDATA%\ShM-SubWatch\subwatch.db`، لینوکس: `~/.local/share/shm-subwatch/subwatch.db` (با متغیر `SUBWATCH_DB` یا گزینه `--db` قابل تغییر است).
+
+The database is created automatically in your user folder — Windows: `%APPDATA%\ShM-SubWatch\subwatch.db`, Linux: `~/.local/share/shm-subwatch/subwatch.db` (override with `SUBWATCH_DB` or `--db`).
+
+## استفاده / Usage
+
+```bash
+# افزودن اشتراک / Add a subscription
+subwatch add "Netflix" 20 --currency USD --period monthly --renewal 2027-01-15 --category streaming
+subwatch add "هاست" 300000 --currency IRT --period yearly --renewal 2027-03-01 --category hosting
+
+subwatch list                 # فهرست / list
+subwatch list --search chat   # جست‌وجو / search
+subwatch summary              # مجموع ماهانه و سالانه هر ارز / totals per currency
+subwatch alerts               # تمدیدهای ۷ روز آینده / renewals in next 7 days
+subwatch alerts --days 30
+subwatch categories           # گزارش دسته‌ها / category report
+subwatch edit 1 --amount 25   # ویرایش / edit
+subwatch renew 1              # ثبت تمدید و جلو بردن تاریخ / mark renewed
+subwatch delete 1             # حذف / delete
+subwatch export csv --out subs.csv
+subwatch export json --out subs.json
+subwatch import subs.json
+subwatch backup backup.db     # پشتیبان دیتابیس / database backup
+subwatch --lang en summary    # English output
+```
+
+ارزها: `IRT` تومان، `IRR` ریال، `USD` دلار. دوره‌ها: `weekly` هفتگی، `monthly` ماهانه، `yearly` سالانه. مجموع هر ارز جدا حساب می‌شود (بدون نرخ تبدیل حدسی).
+
+Currencies: `IRT` Toman, `IRR` Rial, `USD` Dollar. Periods: `weekly`, `monthly`, `yearly`. Totals are per currency (no guessed exchange rates).
+
+## وب‌سایت / Web version
+
+نسخه وب تک‌فایل در [`docs/index.html`](docs/index.html) همان کارها را در مرورگر انجام می‌دهد (افزودن، حذف، فعال/غیرفعال، مجموع، هشدار تمدید، جست‌وجو، خروجی JSON) و داده‌ها فقط در `localStorage` مرورگر خودت می‌مانند.
+
+The single-file web version in [`docs/index.html`](docs/index.html) does the same in the browser (add, delete, enable/disable, totals, renewal alerts, search, JSON export); data stays in your browser's `localStorage`.
+
+## تست / Tests
+
+```bash
+python3 -m unittest discover -s tests -v    # Linux
+py -3 -m unittest discover -s tests -v      # Windows
+```
+
+## نقشه راه / Roadmap
+
+- [ ] هشدار تلگرام/ایمیل قبل از تمدید / Telegram & email renewal alerts
+- [ ] داشبورد وب با نمودار هزینه ماهانه / Web dashboard with monthly-cost charts
+- [ ] انتشار `ShM-SubWatch-Setup.exe` آماده در GitHub Releases / Prebuilt Windows Setup.exe in GitHub Releases
+- [ ] بسته‌بندی تک‌فایل اجرایی لینوکس (PyInstaller) / Single-file Linux executable (PyInstaller)
+- [ ] تقویم شمسی در گزارش‌ها / Jalali calendar in reports
+
+## نویسنده / Author
+
+**شایان منوری (Shayan Monavari)** — Sh.M Labs
+🌐 https://shayanmonavari.ir · GitHub: [@Shayanmonavari1388](https://github.com/Shayanmonavari1388)
+
+## مجوز / License
+
+MIT © Shayan Monavari — Sh.M Labs
