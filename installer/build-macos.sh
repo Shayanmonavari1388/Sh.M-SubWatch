@@ -8,13 +8,14 @@ VERSION="$(python3 -c "import re;print(re.search(r'version = \"([^\"]+)\"',open(
 echo "Building Sh.M-SubWatch v$VERSION for macOS ($(uname -m))"
 
 # Generate the .icns app icon from the bundled PNG.
-ICONSET="$(mktemp -d)/subwatch.iconset"
+
+base64 -D -i installer/icon.b64 -o installer/icon-decoded.png && ICONSET="$(mktemp -d)/subwatch.iconset"
 mkdir -p "$ICONSET"
 for size in 16 32 64 128 256 512; do
-  sips -z "$size" "$size" cloud/assets/icon.png \
+  sips -z "$size" "$size" installer/icon-decoded.png \
     --out "$ICONSET/icon_${size}x${size}.png" >/dev/null
   double=$((size * 2))
-  sips -z "$double" "$double" cloud/assets/icon.png \
+  sips -z "$double" "$double" installer/icon-decoded.png \
     --out "$ICONSET/icon_${size}x${size}@2x.png" >/dev/null
 done
 iconutil -c icns "$ICONSET" -o installer/subwatch.icns
