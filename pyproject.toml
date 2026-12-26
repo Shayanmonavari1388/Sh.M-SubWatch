@@ -10,12 +10,13 @@ readme = "README.md"
 authors = [{ name = "Shayan Monavari" }]
 keywords = ["subscriptions", "budget", "persian", "windows", "linux"]
 
-[project.urls]
-Homepage = "https://shayanmonavari.ir"
-Repository = "https://github.com/Shayanmonavari1388/Sh.M-SubWatch"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 dependencies = []
+
+[project.urls]
+Homepage = "https://shayanmonavari.ir"
+Repository = "https://github.com/Shayanmonavari1388/Sh.M-SubWatch"
 
 [project.scripts]
 subwatch = "subwatch.cli:main"
