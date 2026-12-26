@@ -79,7 +79,10 @@ jobs:
           }
 
   build-linux:
-    runs-on: ubuntu-24.04
+    # Oldest supported base (glibc 2.35): the AppImage/tar.gz then also
+    # run on newer distros. Building on 24.04 would break Debian 12,
+    # Ubuntu 22.04, Mint 21 and other older-but-common systems.
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Check out the repository
@@ -93,20 +96,24 @@ jobs:
       - name: Run the test suite
         run: PYTHONPATH=src python3 -m unittest discover -s tests -v
 
-      - name: Build Linux tarball (binary + .desktop + icon)
+      - name: Build Linux AppImage + tar.gz (universal x86_64)
         run: bash installer/build-linux.sh
 
-      - name: Smoke-test the Linux binary
+      - name: Smoke-test the Linux builds
         run: |
           tar -tzf dist/ShM-SubWatch-linux-x86_64.tar.gz
           SUBWATCH_DB=/tmp/subwatch-smoke.db \
             dist/ShM-SubWatch-linux-x86_64/shm-subwatch telegram status
+          SUBWATCH_DB=/tmp/subwatch-smoke.db \
+            ./dist/ShM-SubWatch-x86_64.AppImage --appimage-extract-and-run telegram status
 
       - name: Upload Linux tarball as a workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: ShM-SubWatch-linux-x86_64
-          path: dist/ShM-SubWatch-linux-x86_64.tar.gz
+          path: |
+            dist/ShM-SubWatch-x86_64.AppImage
+            dist/ShM-SubWatch-linux-x86_64.tar.gz
           if-no-files-found: error
 
       - name: Publish the GitHub Release asset (tag builds only)
@@ -116,9 +123,9 @@ jobs:
         run: |
           tag="${{ github.ref_name }}"
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" "dist/ShM-SubWatch-linux-x86_64.tar.gz" --clobber
+            gh release upload "$tag" "dist/ShM-SubWatch-x86_64.AppImage" "dist/ShM-SubWatch-linux-x86_64.tar.gz" --clobber
           else
-            gh release create "$tag" "dist/ShM-SubWatch-linux-x86_64.tar.gz" \
+            gh release create "$tag" "dist/ShM-SubWatch-x86_64.AppImage" "dist/ShM-SubWatch-linux-x86_64.tar.gz" \
               --title "Sh.M SubWatch $tag" \
               --notes-file ".github/release-notes.md"
           fi
