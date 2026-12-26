@@ -11,6 +11,10 @@ from pathlib import Path
 from .core import Subscription
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL DEFAULT ''
+);
 CREATE TABLE IF NOT EXISTS subscriptions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -39,6 +43,9 @@ def default_db_path() -> Path:
     if sys.platform.startswith("win"):
         base = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
         return base / "ShM-SubWatch" / "subwatch.db"
+    if sys.platform == "darwin":
+        return (Path.home() / "Library" / "Application Support"
+                / "ShM-SubWatch" / "subwatch.db")
     xdg = os.environ.get("XDG_DATA_HOME")
     base = Path(xdg).expanduser() if xdg else Path.home() / ".local" / "share"
     return base / "shm-subwatch" / "subwatch.db"
@@ -51,7 +58,7 @@ class Store:
             self.path.parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(str(self.path))
         self.conn.row_factory = sqlite3.Row
-        self.conn.execute(SCHEMA)
+        self.conn.executescript(SCHEMA)
         self.conn.commit()
 
     def close(self) -> None:
@@ -127,6 +134,23 @@ class Store:
         cur = self.conn.execute("DELETE FROM subscriptions WHERE id = ?", (sub_id,))
         self.conn.commit()
         return cur.rowcount > 0
+
+    # --- app settings (e.g. Telegram device token, stored only locally) ---
+    def get_setting(self, key: str, default: str = "") -> str:
+        row = self.conn.execute(
+            "SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+        return row["value"] if row else default
+
+    def set_setting(self, key: str, value: str) -> None:
+        self.conn.execute(
+            "INSERT INTO settings (key, value) VALUES (?, ?)"
+            " ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            (key, value))
+        self.conn.commit()
+
+    def delete_setting(self, key: str) -> None:
+        self.conn.execute("DELETE FROM settings WHERE key = ?", (key,))
+        self.conn.commit()
 
     def backup(self, dest: Path | str) -> Path:
         """Copy the database file to ``dest`` (a consistent SQLite backup)."""

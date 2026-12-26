@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Sh.M-SubWatch
+GenericName=Subscription Manager
+Comment=Manage subscriptions and software costs, with Telegram renewal reminders
+Comment[fa]=مدیریت اشتراک‌ها و هزینه‌های نرم‌افزاری با یادآوری تمدید تلگرام
+Exec=shm-subwatch
+Icon=shm-subwatch
+Terminal=false
+Categories=Office;Finance;Utility;
+Keywords=subscriptions;budget;renewal;telegram;اشتراک;هزینه;
+StartupWMClass=ShM.SubWatch

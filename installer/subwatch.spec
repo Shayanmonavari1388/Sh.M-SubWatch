@@ -19,7 +19,11 @@ ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
 # Sh.M-SubWatch icon at every size Windows asks for.
 ICON = None
 _ico_b64 = os.path.join(ROOT, "installer", "icon-ico.b64")
-if os.path.exists(_ico_b64):
+if sys.platform == "darwin":
+    # macOS needs an .icns (installer/build-macos.sh generates it).
+    _icns = os.path.join(ROOT, "installer", "subwatch.icns")
+    ICON = _icns if os.path.exists(_icns) else None
+elif os.path.exists(_ico_b64):
     ICON = os.path.join(ROOT, "installer", "subwatch.ico")
     with open(ICON, "wb") as _f:
         _f.write(base64.b64decode(open(_ico_b64, "rb").read()))
@@ -67,3 +71,11 @@ exe = EXE(
     console=False,  # GUI app: no console window
     icon=ICON,
 )
+
+if sys.platform == "darwin":
+    app = BUNDLE(
+        exe,
+        name="ShM-SubWatch.app",
+        icon=ICON,
+        bundle_identifier="ir.shayanmonavari.shm-subwatch",
+    )

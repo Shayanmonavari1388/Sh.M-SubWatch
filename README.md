@@ -4,11 +4,11 @@
 
 **Subscription and software-cost manager for Windows and Linux — Persian (RTL) and English.**
 
-[Cloud app](https://subwatch.shayanmonavari.ir) · [Web app](https://shayanmonavari1388.github.io/Sh.M-SubWatch/) · [Download v0.3.1](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) · [All releases](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases) · [Download ZIP](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/archive/refs/heads/main.zip)
+[Cloud app](https://subwatch.shayanmonavari.ir) · [Web app](https://shayanmonavari1388.github.io/Sh.M-SubWatch/) · [Download v0.4.0](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) · [All releases](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases) · [Download ZIP](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/archive/refs/heads/main.zip)
 
 | Latest release | Platform | Stack | Dependencies | License |
 | --- | --- | --- | --- | --- |
-| v0.3.1 | Windows · Linux · Web | Python 3.12+ · SQLite | CustomTkinter + Pillow (GUI) | MIT |
+| v0.4.0 | Windows · Linux · Web | Python 3.12+ · SQLite | CustomTkinter + Pillow (GUI) | MIT |
 
 </div>
 
@@ -48,9 +48,9 @@ That one line installs and shows your summary + alerts. Quick run without instal
 
 ## ستاپ حرفه‌ای ویندوز با Inno Setup / Professional Windows installer (Inno Setup)
 
-نسخه آماده **`ShM-SubWatch-Setup.exe`** در [Release نسخه v0.3.1](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) هست؛ دانلود و اجرا کن. ستاپ با PyInstaller و **Inno Setup** ساخته شده و میان‌بر دسکتاپ و منوی استارت، حذف نصب و نصب بدون نیاز به ادمین دارد. برای ساخت دوباره روی ویندوز، اسکریپت در [`installer/subwatch.iss`](installer/subwatch.iss) و فایل PyInstaller در [`installer/subwatch.spec`](installer/subwatch.spec) هست.
+نسخه آماده **`ShM-SubWatch-Setup.exe`** در [Release نسخه v0.4.0](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) هست؛ دانلود و اجرا کن. ستاپ با PyInstaller و **Inno Setup** ساخته شده و میان‌بر دسکتاپ و منوی استارت، حذف نصب و نصب بدون نیاز به ادمین دارد. برای ساخت دوباره روی ویندوز، اسکریپت در [`installer/subwatch.iss`](installer/subwatch.iss) و فایل PyInstaller در [`installer/subwatch.spec`](installer/subwatch.spec) هست.
 
-The ready-made **`ShM-SubWatch-Setup.exe`** is in the [v0.3.1 release](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) — download and run it. It is built with PyInstaller and **Inno Setup** (desktop/Start-menu shortcuts, uninstaller, no-admin per-user install). To rebuild on Windows, use [`installer/subwatch.iss`](installer/subwatch.iss) and [`installer/subwatch.spec`](installer/subwatch.spec).
+The ready-made **`ShM-SubWatch-Setup.exe`** is in the [v0.4.0 release](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) — download and run it. It is built with PyInstaller and **Inno Setup** (desktop/Start-menu shortcuts, uninstaller, no-admin per-user install). To rebuild on Windows, use [`installer/subwatch.iss`](installer/subwatch.iss) and [`installer/subwatch.spec`](installer/subwatch.spec).
 
 ```bat
 py -3 -m pip install pyinstaller
@@ -60,6 +60,18 @@ py -3 -m PyInstaller installer\subwatch.spec
 نتیجه: `dist\ShM-SubWatch-Setup.exe` — Inno Setup 6 را از https://jrsoftware.org/isinfo.php بگیر. برای زبان فارسی ستاپ، فایل `Farsi.isl` را از https://jrsoftware.org/files/istrans/ کنار اسکریپت بگذار و خط مربوطه را در اسکریپت فعال کن.
 
 Result: `dist\ShM-SubWatch-Setup.exe`. Get Inno Setup 6 from https://jrsoftware.org/isinfo.php. For a Persian installer UI, put `Farsi.isl` from https://jrsoftware.org/files/istrans/ next to the script and uncomment its line.
+
+---
+
+## لینوکس و macOS / Linux & macOS
+
+**لینوکس:** فایل `ShM-SubWatch-linux-x86_64.tar.gz` را از [Releases](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) بگیر، بازش کن و `./shm-subwatch` را اجرا کن (بدون نیاز به پایتون). برای نصب کاربری با آیکون و میان‌بر منوی برنامه‌ها: `bash install.sh`. ساخت از سورس: `bash installer/build-linux.sh`
+
+**macOS:** فایل `ShM-SubWatch-macos.zip` را از Releases بگیر و `ShM-SubWatch.app` را به Applications بکش. برنامه هنوز امضا/نوتارایز نشده است، پس اجرای اول: راست‌کلیک روی برنامه ← Open ← Open. ساخت از سورس روی مک: `bash installer/build-macos.sh`
+
+**Linux:** download `ShM-SubWatch-linux-x86_64.tar.gz` from [Releases](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest), extract and run `./shm-subwatch` (no Python needed). For a per-user install with icon and app-menu launcher: `bash install.sh`. Build from source: `bash installer/build-linux.sh`
+
+**macOS:** download `ShM-SubWatch-macos.zip` from Releases and drag `ShM-SubWatch.app` to Applications. The app is not code-signed/notarized yet, so first launch: right-click the app → Open → Open. Build from source on a Mac: `bash installer/build-macos.sh`
 
 ---
 
@@ -123,6 +135,22 @@ Currencies: `IRT` Toman, `IRR` Rial, `USD` Dollar. Periods: `weekly`, `monthly`,
 
 The single-file web version in [`docs/index.html`](docs/index.html) does the same in the browser (add, delete, enable/disable, totals, renewal alerts, search, JSON export); data stays in your browser's `localStorage`.
 
+## اتصال تلگرام / Telegram connection
+
+برنامه دسکتاپ از طریق سایت SubWatch به تلگرام وصل می‌شود و توکن بات روی سرور می‌ماند:
+
+1. در تلگرام به بات [@shmsubwatchbot](https://t.me/shmsubwatchbot) دستور `/link` را بفرست؛ یک کد یک‌بارمصرف ۱۰ دقیقه‌ای می‌گیری. (یا در داشبورد سایت، بخش تلگرام، دکمه «کد اتصال دسکتاپ» را بزن.)
+2. در برنامه، بخش «اتصال تلگرام»، شناسه عددی (اختیاری) و کد را وارد و «اتصال» را بزن.
+3. با «ارسال آزمایشی» مطمئن شو پیام می‌رسد. از این پس هنگام باز شدن برنامه، تمدیدهای ۷ روز آینده در تلگرام یادآوری می‌شوند (بدون پیام تکراری). «قطع اتصال» توکن دستگاه را روی سرور باطل می‌کند.
+
+خط فرمان هم دارد: `subwatch telegram link <code>` · `subwatch telegram test` · `subwatch telegram alerts` · `subwatch telegram status` · `subwatch telegram unlink`
+
+The desktop app connects to Telegram through the SubWatch site; the bot token stays on the server:
+
+1. Send `/link` to [@shmsubwatchbot](https://t.me/shmsubwatchbot) to get a one-time, 10-minute code (or use the "Desktop link code" button in the website dashboard).
+2. In the app's Telegram section, enter your numeric chat ID (optional) and the code, then connect.
+3. Send a test message. Renewals due within 7 days are then reminded in Telegram when the app opens, without duplicates. Disconnecting revokes the device token on the server.
+
 ## تست / Tests
 
 ```bash
@@ -132,10 +160,11 @@ py -3 -m unittest discover -s tests -v      # Windows
 
 ## نقشه راه / Roadmap
 
-- [ ] هشدار تلگرام/ایمیل قبل از تمدید / Telegram & email renewal alerts
+- [x] هشدار تلگرام قبل از تمدید (وب + دسکتاپ) / Telegram renewal alerts (web + desktop)
+- [ ] هشدار ایمیل قبل از تمدید / Email renewal alerts
 - [ ] داشبورد وب با نمودار هزینه ماهانه / Web dashboard with monthly-cost charts
 - [x] انتشار `ShM-SubWatch-Setup.exe` آماده در GitHub Releases / Prebuilt Windows Setup.exe in GitHub Releases
-- [ ] بسته‌بندی تک‌فایل اجرایی لینوکس (PyInstaller) / Single-file Linux executable (PyInstaller)
+- [x] بسته لینوکس tar.gz با .desktop و آیکون + اپ macOS (بدون امضا) / Linux tar.gz with .desktop + icon, macOS app (unsigned)
 - [ ] تقویم شمسی در گزارش‌ها / Jalali calendar in reports
 
 ## عیب‌یابی / Troubleshooting
@@ -149,15 +178,15 @@ py -3 -m unittest discover -s tests -v      # Windows
 
 ## امنیت و حریم خصوصی / Security and privacy
 
-داده اشتراک‌ها محلی در SQLite روی دستگاه خودت می‌ماند و نسخه وب فقط در `localStorage` مرورگر توست؛ حساب و سروری در کار نیست. گزارش آسیب‌پذیری: [`SECURITY.md`](SECURITY.md).
+داده اشتراک‌ها محلی در SQLite روی دستگاه خودت می‌ماند. اگر تلگرام را وصل کنی، فقط نام/مبلغ/تاریخ تمدید اشتراک‌های نزدیک به تمدید از طریق API سایت [subwatch.shayanmonavari.ir](https://subwatch.shayanmonavari.ir) برای ارسال پیام استفاده می‌شود؛ توکن بات هرگز وارد برنامه نمی‌شود و اتصال با کد یک‌بارمصرف خود بات برقرار و هر لحظه قابل لغو است. گزارش آسیب‌پذیری: [`SECURITY.md`](SECURITY.md).
 
-Subscription data stays local in SQLite on your device; the web version uses only your browser's `localStorage`. There is no account and no server. Vulnerability reports: [`SECURITY.md`](SECURITY.md).
+Subscription data stays local in SQLite on your device. If you link Telegram, only the name/amount/renewal date of subscriptions due soon are sent through the [subwatch.shayanmonavari.ir](https://subwatch.shayanmonavari.ir) API to deliver the message; the bot token never enters the app, linking uses a one-time code from the bot itself, and the connection can be revoked at any time. Vulnerability reports: [`SECURITY.md`](SECURITY.md).
 
 ## محدودیت‌ها / Limitations
 
-هشدار تمدید داخل خود برنامه و با دستور `alerts` دیده می‌شود و هنوز هشدار تلگرام/ایمیل ندارد. تاریخ‌ها میلادی‌اند و تقویم شمسی در نقشه راه است. تبدیل ارز انجام نمی‌شود.
+هشدار تمدید داخل برنامه، با دستور `alerts` و در تلگرام (پس از اتصال) دیده می‌شود؛ هشدار ایمیل هنوز نیست. تاریخ‌ها میلادی‌اند و تقویم شمسی در نقشه راه است. تبدیل ارز انجام نمی‌شود.
 
-Renewal alerts are shown in the app via `alerts`; Telegram/email alerts are not included yet. Dates are Gregorian, with a Jalali calendar on the roadmap. No currency conversion is performed.
+Renewal alerts are shown in the app via `alerts` and, once linked, in Telegram; email alerts are not included yet. Dates are Gregorian, with a Jalali calendar on the roadmap. No currency conversion is performed.
 
 ## مستندات / Documentation
 

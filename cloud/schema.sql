@@ -2,3 +2,9 @@ CREATE TABLE IF NOT EXISTS account_profiles (user_id TEXT PRIMARY KEY,email TEXT
 CREATE TABLE IF NOT EXISTS subscriptions (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,name TEXT NOT NULL,amount REAL NOT NULL,currency TEXT NOT NULL,period TEXT NOT NULL,next_renewal TEXT,category TEXT NOT NULL DEFAULT 'other',note TEXT,active INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_subs_user ON subscriptions(user_id,next_renewal);
 CREATE TABLE IF NOT EXISTS rate_limits (key TEXT NOT NULL,window_start INTEGER NOT NULL,count INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(key,window_start));
+CREATE TABLE IF NOT EXISTS telegram_settings (user_id TEXT PRIMARY KEY,chat_id TEXT,enabled INTEGER NOT NULL DEFAULT 1,updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS telegram_reminders (subscription_id TEXT NOT NULL,user_id TEXT NOT NULL,renewal_date TEXT NOT NULL,sent_at TEXT NOT NULL,PRIMARY KEY(subscription_id,renewal_date));
+CREATE TABLE IF NOT EXISTS telegram_link_codes (code_hash TEXT PRIMARY KEY,chat_id TEXT NOT NULL,user_id TEXT,expires_at INTEGER NOT NULL,used_at TEXT,created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS desktop_devices (id TEXT PRIMARY KEY,user_id TEXT,chat_id TEXT NOT NULL,token_hash TEXT NOT NULL UNIQUE,name TEXT,created_at TEXT NOT NULL,last_used_at TEXT,revoked_at TEXT);
+CREATE INDEX IF NOT EXISTS idx_desktop_devices_token ON desktop_devices(token_hash);
+CREATE TABLE IF NOT EXISTS desktop_alert_log (device_id TEXT NOT NULL,alert_key TEXT NOT NULL,sent_at TEXT NOT NULL,PRIMARY KEY(device_id,alert_key));

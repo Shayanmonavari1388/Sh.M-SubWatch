@@ -14,6 +14,9 @@ from subwatch.core import (
     totals_by_currency, upcoming_renewals,
 )
 from subwatch.db import Store, default_db_path
+from subwatch.telegram_client import (
+    TelegramClient, TelegramError, normalize_code, valid_chat_id,
+)
 
 
 class CoreTests(unittest.TestCase):
@@ -134,6 +137,71 @@ class CliTests(unittest.TestCase):
             self.assertEqual(main(["--db", db, "delete", "1"]), 0)
             self.assertEqual(main(["--db", db, "delete", "1"]), 1)
 
+
+
+class _FakeResponse:
+    def __init__(self, payload):
+        self._body = json.dumps(payload).encode()
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+class _FakeOpener:
+    def __init__(self, payloads):
+        self.payloads = list(payloads)
+        self.requests = []
+
+    def open(self, req, timeout=None):
+        self.requests.append(req)
+        return _FakeResponse(self.payloads.pop(0))
+
+
+class TelegramClientTests(unittest.TestCase):
+    def test_code_and_chat_validation(self):
+        self.assertEqual(normalize_code("abcde-fghjk"), "ABCDEFGHJK")
+        self.assertTrue(valid_chat_id("6552778353"))
+        self.assertFalse(valid_chat_id("@username"))
+        self.assertFalse(valid_chat_id("123"))
+
+    def test_link_stores_device_token_and_alerts_use_bearer(self):
+        store = Store(":memory:")
+        opener = _FakeOpener([
+            {"ok": True, "device_token": "swd_" + "x" * 40,
+             "chat_id_masked": "…8353"},
+            {"ok": True, "sent": 1, "skipped": 0},
+        ])
+        client = TelegramClient(store, opener=opener)
+        client.link("ABCDE-FGHJK", "6552778353")
+        self.assertTrue(client.linked)
+        self.assertEqual(client.chat_id_masked, "…8353")
+        link_body = json.loads(opener.requests[0].data)
+        self.assertEqual(link_body["code"], "ABCDEFGHJK")
+        self.assertNotIn("Authorization", opener.requests[0].headers)
+
+        sub = Subscription("Netflix", 20, currency="USD",
+                           next_renewal=date.today().isoformat())
+        result = client.send_alerts([sub], days=7)
+        self.assertEqual(result["sent"], 1)
+        self.assertTrue(
+            opener.requests[1].headers["Authorization"].startswith("Bearer swd_"))
+        alert_body = json.loads(opener.requests[1].data)
+        self.assertEqual(alert_body["alerts"][0]["name"], "Netflix")
+
+    def test_bad_code_rejected_before_network(self):
+        client = TelegramClient(Store(":memory:"), opener=_FakeOpener([]))
+        with self.assertRaises(TelegramError):
+            client.link("short")
+
+    def test_https_only(self):
+        with self.assertRaises(ValueError):
+            TelegramClient(Store(":memory:"), base_url="http://example.com")
 
 if __name__ == "__main__":
     unittest.main()

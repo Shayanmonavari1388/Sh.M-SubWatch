@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shm-subwatch"
-version = "0.3.1"
+version = "0.4.0"
 description = "Sh.M SubWatch — subscription & software-cost manager (Persian RTL / English), Windows + Linux"
 readme = "README.md"
 authors = [{ name = "Shayan Monavari" }]

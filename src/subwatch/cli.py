@@ -15,6 +15,7 @@ from .core import (
 )
 from .db import Store
 from .i18n import currency_name, format_amount, period_name, t
+from .telegram_client import TelegramClient, TelegramError
 
 
 def _sub_line(lang: str, s: Subscription) -> str:
@@ -92,6 +93,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     im = sub.add_parser("import", help="import subscriptions from a JSON export")
     im.add_argument("file")
+
+    tg = sub.add_parser("telegram", help="Telegram connection via the SubWatch site")
+    tg_sub = tg.add_subparsers(dest="tg_command", required=True)
+    tg_link = tg_sub.add_parser("link", help="link with a one-time code from @shmsubwatchbot (/link)")
+    tg_link.add_argument("code")
+    tg_link.add_argument("--chat-id", default="", help="numeric Telegram chat ID (optional check)")
+    tg_sub.add_parser("status", help="show Telegram link status")
+    tg_sub.add_parser("test", help="send a Telegram test message")
+    tg_alerts = tg_sub.add_parser("alerts", help="send due renewal alerts to Telegram")
+    tg_alerts.add_argument("--days", type=int, default=7)
+    tg_sub.add_parser("unlink", help="revoke this device's Telegram connection")
 
     b = sub.add_parser("backup", help="back up the database file")
     b.add_argument("dest")
@@ -233,6 +245,30 @@ def main(argv: list[str] | None = None) -> int:
                 item.pop("id", None); item.pop("created_at", None)
                 store.add(Subscription(**item)); count += 1
             print(t(lang, "exported", path=f"{args.file} ({count})"))
+        elif cmd == "telegram":
+            client = TelegramClient(store)
+            try:
+                if args.tg_command == "link":
+                    r = client.link(args.code, args.chat_id)
+                    print(f"Telegram linked (chat {r.get('chat_id_masked', '')}).")
+                elif args.tg_command == "status":
+                    if not client.linked:
+                        print("Telegram: not linked. Send /link to @shmsubwatchbot, "
+                              "then run: subwatch telegram link <code>")
+                    else:
+                        r = client.status()
+                        print(f"Telegram: linked (chat {r.get('chat_id_masked', '')}, "
+                              f"enabled={r.get('enabled')}).")
+                elif args.tg_command == "test":
+                    client.send_test(); print("Telegram test message sent.")
+                elif args.tg_command == "alerts":
+                    r = client.send_alerts(store.list(), days=args.days)
+                    print(f"Telegram alerts sent: {r.get('sent', 0)} "
+                          f"(skipped duplicates: {r.get('skipped', 0)}).")
+                elif args.tg_command == "unlink":
+                    client.unlink(); print("Telegram unlinked.")
+            except TelegramError as e:
+                print(str(e), file=sys.stderr); return 1
         elif cmd == "backup":
             dest = store.backup(args.dest)
             print(t(lang, "backup_done", path=str(dest)))

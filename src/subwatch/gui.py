@@ -10,6 +10,7 @@ import base64
 import io
 import sys
 import tempfile
+import threading
 import webbrowser
 from pathlib import Path
 from tkinter import messagebox
@@ -20,6 +21,7 @@ from PIL import Image
 from . import __version__
 from .core import Subscription, advance_renewal, totals_by_currency, upcoming_renewals
 from .db import Store
+from .telegram_client import BOT_URL, TelegramClient, TelegramError
 
 # --- design tokens -------------------------------------------------------
 BG = "#071224"        # window background (deep navy)
@@ -144,10 +146,13 @@ class App(ctk.CTk):
         if self._icon_photos:
             self.iconphoto(True, *self._icon_photos)
         self.store = Store(db) if db else Store()
+        self.telegram = TelegramClient(self.store)
         self.edit_id = None
         self.selected_id = None
         self._build()
         self.refresh()
+        self.tg_refresh_status()
+        self.tg_auto_alerts()
 
     # --- layout ----------------------------------------------------------
     def _build(self):
@@ -258,6 +263,56 @@ class App(ctk.CTk):
                       fg_color="transparent", hover_color=SURF2, text_color=MUTED,
                       border_width=1, border_color=LINE, font=(FONT, 12),
                       command=self.clear).pack(fill="x", pady=(8, 0))
+        # --- Telegram connection (via the SubWatch site, bot token stays
+        # on the server; this app only holds a revocable device token) ---
+        ctk.CTkFrame(inner, fg_color=LINE, height=1).pack(fill="x", pady=(18, 12))
+        ctk.CTkLabel(inner, text="اتصال تلگرام", font=(FONT, 15, "bold"),
+                     text_color=TEXT).pack(anchor="e")
+        ctk.CTkLabel(inner, text="در بات @shmsubwatchbot دستور /link را بفرست و کد "
+                                 "یک‌بارمصرف را اینجا وارد کن تا یادآوری تمدید در تلگرام بگیری.",
+                     font=(FONT, 11), text_color=MUTED, wraplength=270,
+                     justify="right").pack(anchor="e", pady=(2, 8))
+        self.tg_status = ctk.CTkLabel(inner, text="", font=(FONT, 12, "bold"),
+                                      text_color=MUTED, wraplength=270, justify="right")
+        self.tg_status.pack(anchor="e", pady=(0, 6))
+        ctk.CTkLabel(inner, text="شناسه عددی تلگرام (اختیاری)", font=(FONT, 12),
+                     text_color=MUTED).pack(anchor="e", pady=(4, 2))
+        self.tg_chat = ctk.CTkEntry(inner, height=36, corner_radius=10, fg_color=SURF2,
+                                    border_color=LINE, text_color=TEXT, justify="right",
+                                    placeholder_text="123456789", font=(FONT, 13))
+        self.tg_chat.pack(fill="x")
+        ctk.CTkLabel(inner, text="کد اتصال", font=(FONT, 12),
+                     text_color=MUTED).pack(anchor="e", pady=(8, 2))
+        self.tg_code = ctk.CTkEntry(inner, height=36, corner_radius=10, fg_color=SURF2,
+                                    border_color=LINE, text_color=TEXT, justify="right",
+                                    placeholder_text="XXXXX-XXXXX", font=(FONT, 13))
+        self.tg_code.pack(fill="x")
+        tg_row = ctk.CTkFrame(inner, fg_color="transparent")
+        tg_row.pack(fill="x", pady=(10, 0))
+        ctk.CTkButton(tg_row, text="اتصال", height=38, corner_radius=12,
+                      fg_color=BLUE, hover_color=BLUE_D, text_color="#ffffff",
+                      font=(FONT, 13, "bold"), command=self.tg_link).pack(
+            side="right", fill="x", expand=True, padx=(6, 0))
+        ctk.CTkButton(tg_row, text="باز کردن بات", height=38, corner_radius=12,
+                      fg_color="transparent", hover_color=SURF2, text_color=CYAN,
+                      border_width=1, border_color=LINE, font=(FONT, 12),
+                      command=lambda: webbrowser.open(BOT_URL)).pack(
+            side="left", fill="x", expand=True, padx=(0, 6))
+        tg_row2 = ctk.CTkFrame(inner, fg_color="transparent")
+        tg_row2.pack(fill="x", pady=(8, 0))
+        ctk.CTkButton(tg_row2, text="ارسال آزمایشی", height=36, corner_radius=12,
+                      fg_color=SURF2, hover_color=LINE, text_color=TEXT,
+                      font=(FONT, 12), command=self.tg_test).pack(
+            side="right", fill="x", expand=True, padx=(6, 0))
+        ctk.CTkButton(tg_row2, text="قطع اتصال", height=36, corner_radius=12,
+                      fg_color="transparent", hover_color="#3a1620", text_color=RED,
+                      border_width=1, border_color=LINE, font=(FONT, 12),
+                      command=self.tg_unlink).pack(
+            side="left", fill="x", expand=True, padx=(0, 6))
+        ctk.CTkLabel(inner, text="توکن بات روی سرور می‌ماند؛ این برنامه فقط یک توکن "
+                                 "دستگاه قابل لغو دارد و پیام‌ها از سایت SubWatch ارسال می‌شوند.",
+                     font=(FONT, 10), text_color=MUTED, wraplength=270,
+                     justify="right").pack(anchor="e", pady=(10, 4))
 
         # List column.
         left = ctk.CTkFrame(body, fg_color="transparent")
@@ -282,7 +337,7 @@ class App(ctk.CTk):
                                                  border_width=1, border_color=LINE)
         self.list_frame.pack(fill="both", expand=True)
 
-        foot = ctk.CTkLabel(self, text="Sh.M · Shayan Monavari — داده‌ها فقط روی دستگاه خودت ذخیره می‌شوند.",
+        foot = ctk.CTkLabel(self, text="Sh.M · Shayan Monavari — داده‌ها روی دستگاه خودت است؛ فقط یادآوری تلگرام از سایت ارسال می‌شود.",
                             font=(FONT, 10), text_color=MUTED)
         foot.pack(pady=(0, 10))
 
@@ -427,6 +482,80 @@ class App(ctk.CTk):
         s.next_renewal = advance_renewal(s.next_renewal, s.period)
         self.store.update(s)
         self.refresh()
+
+    # --- Telegram actions (network work runs off the UI thread) ----------
+    def tg_refresh_status(self):
+        if self.telegram.linked:
+            masked = self.telegram.chat_id_masked
+            self.tg_status.configure(
+                text=f"متصل است{(' · چت ' + masked) if masked else ''}",
+                text_color=GREEN)
+        else:
+            self.tg_status.configure(text="متصل نیست", text_color=MUTED)
+
+    def _tg_run(self, fn, done):
+        def work():
+            try:
+                result, error = fn(), None
+            except TelegramError as e:
+                result, error = None, str(e)
+            except Exception:
+                result, error = None, "خطای غیرمنتظره؛ دوباره تلاش کن."
+            self.after(0, lambda: done(result, error))
+        threading.Thread(target=work, daemon=True).start()
+
+    def tg_link(self):
+        code, chat = self.tg_code.get(), self.tg_chat.get()
+        self.tg_status.configure(text="در حال اتصال…", text_color=AMBER)
+        def done(result, error):
+            if error:
+                self.tg_refresh_status()
+                messagebox.showerror("اتصال تلگرام", error)
+                return
+            self.tg_code.delete(0, "end")
+            self.tg_refresh_status()
+            messagebox.showinfo("اتصال تلگرام",
+                                "متصل شد. یادآوری تمدیدها در تلگرام ارسال می‌شود.")
+            self.tg_auto_alerts()
+        self._tg_run(lambda: self.telegram.link(code, chat), done)
+
+    def tg_test(self):
+        if not self.telegram.linked:
+            messagebox.showinfo("اتصال تلگرام", "اول با کد اتصال به تلگرام وصل شو.")
+            return
+        def done(result, error):
+            if error:
+                messagebox.showerror("اتصال تلگرام", error)
+            else:
+                messagebox.showinfo("اتصال تلگرام", "پیام آزمایشی ارسال شد؛ تلگرام را بررسی کن.")
+        self._tg_run(self.telegram.send_test, done)
+
+    def tg_unlink(self):
+        if not self.telegram.linked:
+            messagebox.showinfo("اتصال تلگرام", "اتصالی وجود ندارد.")
+            return
+        if not messagebox.askyesno("قطع اتصال تلگرام",
+                                   "اتصال این دستگاه به تلگرام قطع شود؟"):
+            return
+        def done(result, error):
+            self.tg_refresh_status()
+            messagebox.showinfo("اتصال تلگرام", "اتصال قطع شد.")
+        self._tg_run(self.telegram.unlink, done)
+
+    def tg_auto_alerts(self):
+        """On launch / after linking, push due renewal alerts (server
+        de-duplicates, so this never spams). Silent on failure."""
+        if not self.telegram.linked:
+            return
+        subs = self.store.list()
+        threading.Thread(
+            target=lambda: self._tg_alerts_quiet(subs), daemon=True).start()
+
+    def _tg_alerts_quiet(self, subs):
+        try:
+            self.telegram.send_alerts(subs, days=7)
+        except Exception:
+            pass
 
 
 def main(db=None):
