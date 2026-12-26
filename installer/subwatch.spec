@@ -5,7 +5,11 @@
 # Result: dist\SubWatch.exe  (single file, no Python needed on target PCs)
 # Then compile installer\subwatch.iss with Inno Setup Compiler to get
 # dist\ShM-SubWatch-Setup.exe
-import base64, os
+import base64, os, subprocess, sys
+try:
+    import customtkinter  # noqa: F401
+except ImportError:  # CI installs only PyInstaller: fetch GUI deps here
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "customtkinter", "Pillow"])
 from PyInstaller.utils.hooks import collect_all
 
 ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
