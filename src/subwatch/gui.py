@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import base64
 import io
+import sys
+import tempfile
 import webbrowser
 from pathlib import Path
 from tkinter import messagebox
@@ -45,13 +47,74 @@ def fmt(n: float) -> str:
     return f"{n:,.0f}" if abs(n - round(n)) < .005 else f"{n:,.2f}"
 
 
+def _transparent_corners(im: Image.Image) -> Image.Image:
+    """Make the black area outside the icon's rounded border transparent.
+
+    Flood-fills from the four corners through near-black pixels; the blue
+    rounded border stops the fill, so the dark interior stays opaque and
+    the icon blends into any background (header, empty state, title bar)
+    instead of showing a black square.
+    """
+    from collections import deque
+
+    im = im.convert("RGBA")
+    w, h = im.size
+    px = im.load()
+    seen: set[tuple[int, int]] = set()
+    queue = deque([(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)])
+    while queue:
+        x, y = queue.popleft()
+        if (x, y) in seen or not (0 <= x < w and 0 <= y < h):
+            continue
+        r, g, b, _a = px[x, y]
+        if max(r, g, b) > 28:
+            continue
+        seen.add((x, y))
+        px[x, y] = (r, g, b, 0)
+        queue += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    return im
+
+
 def load_icon_image(size: int) -> Image.Image | None:
     """Decode the bundled real app icon (src/subwatch/icon.b64)."""
     try:
         raw = base64.b64decode((Path(__file__).parent / "icon.b64").read_bytes())
-        return Image.open(io.BytesIO(raw)).convert("RGBA").resize((size, size), Image.LANCZOS)
+        icon = _transparent_corners(Image.open(io.BytesIO(raw)))
+        return icon.resize((size, size), Image.LANCZOS)
     except Exception:
         return None
+
+
+def _extract_ico() -> str | None:
+    """Write the bundled multi-size .ico to a temp file for iconbitmap."""
+    try:
+        raw = base64.b64decode((Path(__file__).parent / "icon-ico.b64").read_bytes())
+        path = Path(tempfile.gettempdir()) / "shm-subwatch.ico"
+        if not path.exists() or path.stat().st_size != len(raw):
+            path.write_bytes(raw)
+        return str(path)
+    except Exception:
+        return None
+
+
+def set_app_user_model_id() -> None:
+    """Give Windows a stable identity so the taskbar uses our icon.
+
+    Without an explicit AppUserModelID, Windows groups the window under
+    the host process (python.exe / generic) and can show a generic icon
+    in the taskbar instead of the app icon. Must run before any window
+    is created.
+    """
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
+            "ShM.SubWatch"
+        )
+    except Exception:
+        pass
 
 
 class App(ctk.CTk):
@@ -62,13 +125,24 @@ class App(ctk.CTk):
         self.geometry("1180x820")
         self.minsize(980, 620)
         self.configure(fg_color=BG)
-        # Real icon in title bar + taskbar (Windows picks it up from here
-        # and from the exe resource embedded by PyInstaller).
-        icon = load_icon_image(256)
-        if icon is not None:
-            from PIL import ImageTk
-            self._icon_photo = ImageTk.PhotoImage(icon)
-            self.iconphoto(True, self._icon_photo)
+        # Real icon in title bar + taskbar. On Windows, iconbitmap with
+        # the multi-size .ico is what the title bar/taskbar actually use;
+        # iconphoto (several sizes) covers other platforms and dialogs.
+        ico = _extract_ico()
+        if ico:
+            try:
+                self.iconbitmap(default=ico)
+            except Exception:
+                pass
+        from PIL import ImageTk
+
+        self._icon_photos = [
+            ImageTk.PhotoImage(icon)
+            for size in (16, 24, 32, 48, 64, 128, 256)
+            if (icon := load_icon_image(size)) is not None
+        ]
+        if self._icon_photos:
+            self.iconphoto(True, *self._icon_photos)
         self.store = Store(db) if db else Store()
         self.edit_id = None
         self.selected_id = None
@@ -356,6 +430,7 @@ class App(ctk.CTk):
 
 
 def main(db=None):
+    set_app_user_model_id()
     App(db).mainloop()
     return 0
 

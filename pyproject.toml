@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shm-subwatch"
-version = "0.3.0"
+version = "0.3.1"
 description = "Sh.M SubWatch — subscription & software-cost manager (Persian RTL / English), Windows + Linux"
 readme = "README.md"
 authors = [{ name = "Shayan Monavari" }]
@@ -24,4 +24,4 @@ subwatch = "subwatch.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-subwatch = ["icon.b64"]
+subwatch = ["icon.b64", "icon-ico.b64"]

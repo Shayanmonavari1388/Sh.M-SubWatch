@@ -4,11 +4,11 @@
 
 **Subscription and software-cost manager for Windows and Linux — Persian (RTL) and English.**
 
-[Cloud app](https://subwatch.shayanmonavari.ir) · [Web app](https://shayanmonavari1388.github.io/Sh.M-SubWatch/) · [Download v0.3.0](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) · [All releases](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases) · [Download ZIP](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/archive/refs/heads/main.zip)
+[Cloud app](https://subwatch.shayanmonavari.ir) · [Web app](https://shayanmonavari1388.github.io/Sh.M-SubWatch/) · [Download v0.3.1](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) · [All releases](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases) · [Download ZIP](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/archive/refs/heads/main.zip)
 
 | Latest release | Platform | Stack | Dependencies | License |
 | --- | --- | --- | --- | --- |
-| v0.3.0 | Windows · Linux · Web | Python 3.12+ · SQLite | CustomTkinter + Pillow (GUI) | MIT |
+| v0.3.1 | Windows · Linux · Web | Python 3.12+ · SQLite | CustomTkinter + Pillow (GUI) | MIT |
 
 </div>
 
@@ -48,9 +48,9 @@ That one line installs and shows your summary + alerts. Quick run without instal
 
 ## ستاپ حرفه‌ای ویندوز با Inno Setup / Professional Windows installer (Inno Setup)
 
-نسخه آماده **`ShM-SubWatch-Setup.exe`** در [Release نسخه v0.3.0](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) هست؛ دانلود و اجرا کن. ستاپ با PyInstaller و **Inno Setup** ساخته شده و میان‌بر دسکتاپ و منوی استارت، حذف نصب و نصب بدون نیاز به ادمین دارد. برای ساخت دوباره روی ویندوز، اسکریپت در [`installer/subwatch.iss`](installer/subwatch.iss) و فایل PyInstaller در [`installer/subwatch.spec`](installer/subwatch.spec) هست.
+نسخه آماده **`ShM-SubWatch-Setup.exe`** در [Release نسخه v0.3.1](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) هست؛ دانلود و اجرا کن. ستاپ با PyInstaller و **Inno Setup** ساخته شده و میان‌بر دسکتاپ و منوی استارت، حذف نصب و نصب بدون نیاز به ادمین دارد. برای ساخت دوباره روی ویندوز، اسکریپت در [`installer/subwatch.iss`](installer/subwatch.iss) و فایل PyInstaller در [`installer/subwatch.spec`](installer/subwatch.spec) هست.
 
-The ready-made **`ShM-SubWatch-Setup.exe`** is in the [v0.3.0 release](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) — download and run it. It is built with PyInstaller and **Inno Setup** (desktop/Start-menu shortcuts, uninstaller, no-admin per-user install). To rebuild on Windows, use [`installer/subwatch.iss`](installer/subwatch.iss) and [`installer/subwatch.spec`](installer/subwatch.spec).
+The ready-made **`ShM-SubWatch-Setup.exe`** is in the [v0.3.1 release](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) — download and run it. It is built with PyInstaller and **Inno Setup** (desktop/Start-menu shortcuts, uninstaller, no-admin per-user install). To rebuild on Windows, use [`installer/subwatch.iss`](installer/subwatch.iss) and [`installer/subwatch.spec`](installer/subwatch.spec).
 
 ```bat
 py -3 -m pip install pyinstaller

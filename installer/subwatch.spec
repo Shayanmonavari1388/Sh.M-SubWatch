@@ -35,7 +35,10 @@ for _name in ("wizard-large", "wizard-small"):
 # CustomTkinter ships theme JSON + fonts as package data: collect it all,
 # plus the bundled app icon used in the header / title bar.
 _ctk_datas, _ctk_binaries, _ctk_hidden = collect_all("customtkinter")
-_datas = _ctk_datas + [(os.path.join(ROOT, "src", "subwatch", "icon.b64"), "subwatch")]
+_datas = _ctk_datas + [
+    (os.path.join(ROOT, "src", "subwatch", "icon.b64"), "subwatch"),
+    (os.path.join(ROOT, "src", "subwatch", "icon-ico.b64"), "subwatch"),
+]
 
 a = Analysis(
     [os.path.join(ROOT, "installer", "entry.py")],
