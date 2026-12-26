@@ -5,12 +5,25 @@
 # Result: dist\SubWatch.exe  (single file, no Python needed on target PCs)
 # Then compile installer\subwatch.iss with Inno Setup Compiler to get
 # dist\ShM-SubWatch-Setup.exe
-import os
+import base64, os, struct
 
 ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
 
+# Build subwatch.ico from the embedded PNG (installer/icon.b64) so the
+# exe, installer and shortcuts carry the real Sh.M-SubWatch icon.
+ICON = None
+_b64 = os.path.join(ROOT, "installer", "icon.b64")
+if os.path.exists(_b64):
+    _png = base64.b64decode(open(_b64, "rb").read())
+    ICON = os.path.join(ROOT, "installer", "subwatch.ico")
+    with open(ICON, "wb") as _f:
+        _f.write(struct.pack("<HHH", 0, 1, 1))
+        _f.write(struct.pack("<BBBBHHII", 0, 0, 0, 0, 1, 32, len(_png), 22))
+        _f.write(_png)
+
+
 a = Analysis(
-    [os.path.join(ROOT, "src", "subwatch", "__main__.py")],
+    [os.path.join(ROOT, "installer", "entry.py")],
     pathex=[os.path.join(ROOT, "src")],
     binaries=[],
     datas=[],
@@ -34,4 +47,5 @@ exe = EXE(
     strip=False,
     upx=True,
     console=True,  # CLI app: keep the console window
+    icon=ICON,
 )

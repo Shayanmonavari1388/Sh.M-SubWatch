@@ -15,7 +15,7 @@
 ; to an all-users install (Program Files) from the setup wizard.
 
 #define MyAppName "Sh.M-SubWatch"
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "0.1.1"
 #define MyAppPublisher "Shayan Monavari (Sh.M)"
 #define MyAppURL "https://github.com/Shayanmonavari1388/Sh.M-SubWatch"
 #define MyAppExeName "SubWatch.exe"
@@ -42,9 +42,8 @@ WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayName={#MyAppName}
-; Uncomment when you add an icon file at installer\subwatch.ico:
-; SetupIconFile=subwatch.ico
-; UninstallDisplayIcon={app}\{#MyAppExeName}
+SetupIconFile=subwatch.ico
+UninstallDisplayIcon={app}\{#MyAppExeName}
 
 [Languages]
 ; English is built in. Persian: download Farsi.isl from
@@ -62,13 +61,13 @@ Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\docs\index.html"; DestDir: "{app}\docs"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Parameters: "summary"
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"
 Name: "{group}\{#MyAppName} - Alerts"; Filename: "{app}\{#MyAppExeName}"; Parameters: "alerts"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Parameters: "summary"; Tasks: desktopicon
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Parameters: "alerts"; Description: "Show upcoming renewals"; Flags: postinstall skipifsilent nowait
+Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Description: "Open Sh.M-SubWatch"; Flags: postinstall skipifsilent nowait
 
 [UninstallDelete]
 ; Keep the user's database (%APPDATA%\ShM-SubWatch) untouched on uninstall.

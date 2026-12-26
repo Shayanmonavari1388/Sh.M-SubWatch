@@ -4,19 +4,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shm-subwatch"
-version = "0.1.0"
-description = "Sh.M-SubWatch — subscription & software-cost manager (Persian RTL / English), Windows + Linux"
+version = "0.1.1"
+description = "Sh.M SubWatch — subscription & software-cost manager (Persian RTL / English), Windows + Linux"
 readme = "README.md"
 authors = [{ name = "Shayan Monavari" }]
 keywords = ["subscriptions", "budget", "persian", "windows", "linux"]
 
-requires-python = ">=3.12"
-license = { text = "MIT" }
-dependencies = []
-
 [project.urls]
 Homepage = "https://shayanmonavari.ir"
 Repository = "https://github.com/Shayanmonavari1388/Sh.M-SubWatch"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = []
 
 [project.scripts]
 subwatch = "subwatch.cli:main"

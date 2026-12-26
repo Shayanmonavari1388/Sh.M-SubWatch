@@ -41,7 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="subwatch", description="Sh.M SubWatch — subscription & cost manager")
     p.add_argument("--db", help="database file path (default: per-user data folder)")
     p.add_argument("--lang", choices=["fa", "en"], default="fa")
-    sub = p.add_subparsers(dest="command", required=True)
+    sub = p.add_subparsers(dest="command", required=False)
 
     def common(sp, with_id=False):
         if with_id:
@@ -98,6 +98,41 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _interactive(lang: str, db: str | None) -> int:
+    """Menu shown when the app is opened from its desktop shortcut."""
+    base = (["--db", db] if db else []) + ["--lang", lang]
+    print("Sh.M-SubWatch — مدیریت اشتراک‌ها" if lang == "fa" else "Sh.M-SubWatch")
+    while True:
+        print("\n1) خلاصه  2) فهرست  3) تمدیدهای نزدیک  4) افزودن  5) خروج" if lang == "fa"
+              else "\n1) Summary  2) List  3) Upcoming renewals  4) Add  5) Exit")
+        try:
+            choice = input("> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print(); return 0
+        if choice in ("5", "q", "exit", ""):
+            return 0
+        if choice == "1":
+            main(base + ["summary"])
+        elif choice == "2":
+            main(base + ["list"])
+        elif choice == "3":
+            main(base + ["alerts"])
+        elif choice == "4":
+            try:
+                name = input("نام اشتراک: " if lang == "fa" else "Name: ").strip()
+                amount = input("مبلغ: " if lang == "fa" else "Amount: ").strip()
+                renewal = input("تاریخ تمدید (YYYY-MM-DD، اختیاری): " if lang == "fa" else "Renewal date (YYYY-MM-DD, optional): ").strip()
+            except (EOFError, KeyboardInterrupt):
+                print(); return 0
+            if name and amount:
+                cmd = base + ["add", name, amount]
+                if renewal:
+                    cmd += ["--renewal", renewal]
+                main(cmd)
+        else:
+            print("گزینه نامعتبر" if lang == "fa" else "Invalid choice")
+
+
 def main(argv: list[str] | None = None) -> int:
     # Make Persian output safe on Windows consoles too.
     for stream in (sys.stdout, sys.stderr):
@@ -107,6 +142,8 @@ def main(argv: list[str] | None = None) -> int:
             pass
     args = build_parser().parse_args(argv)
     lang = args.lang
+    if not args.command:
+        return _interactive(lang, args.db)
     with Store(args.db) as store:
         cmd = args.command
         if cmd == "add":
