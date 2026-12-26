@@ -1,0 +1,30 @@
+﻿Welcome to Sh.M-SubWatch / به Sh.M-SubWatch خوش آمدید
+====================================================
+
+Sh.M-SubWatch is a subscription and software-cost manager by
+Shayan Monavari (Sh.M) — track renewals, monthly/yearly totals and
+upcoming payments in Persian (RTL) and English.
+
+Sh.M-SubWatch مدیر اشتراک‌ها و هزینه‌های نرم‌افزاری، ساخته
+شایان منوری (Sh.M) است — تمدیدها، مجموع ماهانه/سالانه و پرداخت‌های
+پیش‌رو را به فارسی و انگلیسی مدیریت کنید.
+
+Websites / وب‌سایت‌ها
+---------------------
+- Sh.M products / محصولات Sh.M:   https://shm.shayanmonavari.ir
+- SubWatch web app / نسخه وب:     https://subwatch.shayanmonavari.ir
+- Shayan Monavari / سایت شخصی:    https://shayanmonavari.ir
+- Source & releases / سورس:       https://github.com/Shayanmonavari1388/Sh.M-SubWatch
+
+What this installer does / این نصب‌کننده چه می‌کند
+-------------------------------------------------
+- Installs the desktop app for your user account (no admin rights needed).
+- Creates Start-menu shortcuts, and a desktop shortcut if you choose it.
+- Your data is stored locally and is kept when you uninstall.
+
+- برنامه دسکتاپ را برای حساب کاربری شما نصب می‌کند (بدون نیاز به ادمین).
+- میان‌بر منوی استارت می‌سازد و در صورت انتخاب شما میان‌بر دسکتاپ هم اضافه می‌کند.
+- داده‌های شما به‌صورت محلی ذخیره می‌شود و هنگام حذف برنامه پاک نمی‌شود.
+
+At the end of setup you can launch the app and open the Sh.M website.
+در پایان نصب می‌توانید برنامه را اجرا و وب‌سایت Sh.M را باز کنید.

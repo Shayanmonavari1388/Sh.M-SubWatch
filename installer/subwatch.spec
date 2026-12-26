@@ -21,6 +21,14 @@ if os.path.exists(_b64):
         _f.write(struct.pack("<BBBBHHII", 0, 0, 0, 0, 1, 32, len(_png), 22))
         _f.write(_png)
 
+# Wizard branding images for Inno Setup (decoded from embedded BMPs so
+# the installer shows the Sh.M-SubWatch icon on navy, no binary in repo).
+for _name in ("wizard-large", "wizard-small"):
+    _src = os.path.join(ROOT, "installer", _name + ".b64")
+    if os.path.exists(_src):
+        with open(os.path.join(ROOT, "installer", _name + ".bmp"), "wb") as _f:
+            _f.write(base64.b64decode(open(_src, "rb").read()))
+
 
 a = Analysis(
     [os.path.join(ROOT, "installer", "entry.py")],
