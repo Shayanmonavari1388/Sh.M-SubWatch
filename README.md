@@ -4,7 +4,7 @@
 
 **Subscription and software-cost manager for Windows and Linux — Persian (RTL) and English.**
 
-[Web app](https://shayanmonavari1388.github.io/Sh.M-SubWatch/) · [Download v0.1.0](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) · [All releases](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases) · [Download ZIP](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/archive/refs/heads/main.zip)
+[Cloud app](https://subwatch.shayanmonavari.ir) · [Web app](https://shayanmonavari1388.github.io/Sh.M-SubWatch/) · [Download v0.1.0](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) · [All releases](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases) · [Download ZIP](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/archive/refs/heads/main.zip)
 
 | Latest release | Platform | Stack | Dependencies | License |
 | --- | --- | --- | --- | --- |
@@ -17,6 +17,12 @@
 **Subscription & software-cost manager** — see every subscription in one place, know your monthly/yearly totals, and get warned before renewals. Persian (RTL) and English, on **Windows and Linux**.
 
 ---
+
+## نسخه ابری / Cloud version
+
+نسخه ابری روی Cloudflare Workers + D1 در [subwatch.shayanmonavari.ir](https://subwatch.shayanmonavari.ir) زنده است؛ ورود و ثبت‌نام با حساب یکپارچه Sh.M (login.shayanmonavari.ir) انجام می‌شود و هر کاربر فقط اشتراک‌های خودش را می‌بیند. افزودن/ویرایش/حذف، ریال/تومان/دلار، دوره هفتگی/ماهانه/سالانه، هشدار تمدید، مجموع و گزارش دسته‌ها، خروجی CSV/JSON، وارد کردن JSON و پشتیبان در داشبورد فارسی/انگلیسی هست. سورس در [`cloud/`](cloud/) است.
+
+The cloud version runs on Cloudflare Workers + D1 at [subwatch.shayanmonavari.ir](https://subwatch.shayanmonavari.ir); sign-in uses the unified Sh.M account and each user sees only their own subscriptions. Source is in [`cloud/`](cloud/); deploy with `python3 cloud/deploy.py --update` through the Cloudflare API, or Wrangler using `cloud/wrangler.toml` (D1 binding `DB`, service binding `SHM_PORTAL` to `shm-portal`).
 
 ## ستاپ ساده (پیشنهادی) / Simple setup (recommended)
 

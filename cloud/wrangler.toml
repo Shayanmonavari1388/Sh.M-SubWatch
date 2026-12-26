@@ -1,0 +1,11 @@
+name = "shm-subwatch"
+main = "src/index.js"
+compatibility_date = "2026-12-26"
+workers_dev = true
+[[d1_databases]]
+binding = "DB"
+database_name = "shm-subwatch-db"
+database_id = "26438a24-67cc-4fd9-bea0-f70f32f22315"
+[[services]]
+binding = "SHM_PORTAL"
+service = "shm-portal"

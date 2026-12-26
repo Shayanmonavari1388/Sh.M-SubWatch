@@ -1,4 +1,4 @@
-; Sh.M SubWatch — Inno Setup script (professional Windows installer)
+; Sh.M-SubWatch — Inno Setup script (professional Windows installer)
 ; ------------------------------------------------------------------
 ; Build steps (on Windows):
 ;   1) Build the app exe with PyInstaller:
@@ -14,9 +14,9 @@
 ; installs into %LOCALAPPDATA%\Programs\ShM-SubWatch. Users can switch
 ; to an all-users install (Program Files) from the setup wizard.
 
-#define MyAppName "Sh.M SubWatch"
+#define MyAppName "Sh.M-SubWatch"
 #define MyAppVersion "0.1.0"
-#define MyAppPublisher "Shayan Monavari (Sh.M Labs)"
+#define MyAppPublisher "Shayan Monavari (Sh.M)"
 #define MyAppURL "https://github.com/Shayanmonavari1388/Sh.M-SubWatch"
 #define MyAppExeName "SubWatch.exe"
 
@@ -28,7 +28,7 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
-AppCopyright=Copyright (C) 2026 Shayan Monavari (Sh.M Labs)
+AppCopyright=Copyright (C) 2026 Shayan Monavari (Sh.M)
 DefaultDirName={autopf}\ShM-SubWatch
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
