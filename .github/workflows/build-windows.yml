@@ -1,0 +1,79 @@
+# Sh.M SubWatch — build the Windows Setup.exe on GitHub's Windows runner
+# and publish it as a GitHub Release. No Windows PC needed.
+#
+# How to use:
+#   - Push a version tag (for example v0.1.0) to build AND publish a release.
+#   - Or run it manually from the Actions tab to only build and download
+#     the Setup.exe as a workflow artifact (no release is published).
+#
+# Place this file at: .github/workflows/build-windows.yml
+
+name: Build Windows Setup
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run the test suite
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = "src"
+          py -3 -m unittest discover -s tests -v
+
+      - name: Build SubWatch.exe with PyInstaller
+        shell: pwsh
+        run: |
+          py -3 -m pip install --upgrade pip pyinstaller
+          py -3 -m PyInstaller installer\subwatch.spec
+          if (-not (Test-Path "dist\SubWatch.exe")) { throw "dist\SubWatch.exe was not produced" }
+
+      - name: Build ShM-SubWatch-Setup.exe with Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --no-progress -y
+          }
+          & $iscc installer\subwatch.iss
+          if (-not (Test-Path "dist\ShM-SubWatch-Setup.exe")) { throw "dist\ShM-SubWatch-Setup.exe was not produced" }
+
+      - name: Upload Setup.exe as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShM-SubWatch-Setup
+          path: dist/ShM-SubWatch-Setup.exe
+          if-no-files-found: error
+
+      - name: Publish the GitHub Release (tag builds only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag "dist/ShM-SubWatch-Setup.exe" --clobber
+          } else {
+            gh release create $tag "dist/ShM-SubWatch-Setup.exe" `
+              --title "Sh.M SubWatch $tag" `
+              --notes-file ".github/release-notes.md"
+          }
