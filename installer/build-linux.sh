@@ -21,7 +21,7 @@ mkdir -p "$STAGE"
 cp dist/SubWatch "$STAGE/shm-subwatch"
 chmod +x "$STAGE/shm-subwatch"
 cp installer/shm-subwatch.desktop "$STAGE/"
-cp cloud/assets/icon.png "$STAGE/shm-subwatch.png"
+base64 -d installer/icon.b64 > "$STAGE/shm-subwatch.png"
 cp README.md LICENSE "$STAGE/" 2>/dev/null || true
 
 cat > "$STAGE/install.sh" <<'EOF'
