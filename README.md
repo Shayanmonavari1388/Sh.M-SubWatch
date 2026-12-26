@@ -1,8 +1,16 @@
+<div align="center">
+
 # Sh.M SubWatch
 
+**Subscription and software-cost manager for Windows and Linux — Persian (RTL) and English.**
 
-🌐 وب‌سایت / Web app: https://shayanmonavari1388.github.io/Sh.M-SubWatch/
-⬇️ دانلود مستقیم ZIP / Download ZIP: https://github.com/Shayanmonavari1388/Sh.M-SubWatch/archive/refs/heads/main.zip
+[Web app](https://shayanmonavari1388.github.io/Sh.M-SubWatch/) · [Download v0.1.0](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) · [All releases](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases) · [Download ZIP](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/archive/refs/heads/main.zip)
+
+| Latest release | Platform | Stack | Dependencies | License |
+| --- | --- | --- | --- | --- |
+| v0.1.0 | Windows · Linux · Web | Python 3.12+ · SQLite | None (standard library only) | MIT |
+
+</div>
 
 **مدیریت اشتراک‌ها و هزینه‌های نرم‌افزاری** — همه اشتراک‌هایت را یک‌جا ببین، مجموع ماهانه و سالانه را بدان و قبل از تمدید خبردار شو. فارسی و انگلیسی، روی **ویندوز و لینوکس**.
 
@@ -10,7 +18,7 @@
 
 ---
 
-## 🚀 ستاپ ساده (پیشنهادی) / Simple setup (recommended)
+## ستاپ ساده (پیشنهادی) / Simple setup (recommended)
 
 ### ویندوز / Windows
 1. فایل ZIP را دانلود و از حالت فشرده خارج کن.
@@ -32,11 +40,11 @@ That one line installs and shows your summary + alerts. Quick run without instal
 
 ---
 
-## 🪟 ستاپ حرفه‌ای ویندوز با Inno Setup / Professional Windows installer (Inno Setup)
+## ستاپ حرفه‌ای ویندوز با Inno Setup / Professional Windows installer (Inno Setup)
 
-فایل `Setup.exe` نهایی روی خود ویندوز ساخته می‌شود (روی لینوکس ساخته نمی‌شود): اول با PyInstaller فایل اجرایی برنامه و بعد با **Inno Setup Compiler** ستاپ حرفه‌ای (میان‌بر دسکتاپ و منوی استارت، حذف نصب، نصب بدون نیاز به ادمین) ساخته می‌شود. اسکریپت آماده در [`installer/subwatch.iss`](installer/subwatch.iss) و فایل PyInstaller در [`installer/subwatch.spec`](installer/subwatch.spec) هست.
+نسخه آماده **`ShM-SubWatch-Setup.exe`** در [Release نسخه v0.1.0](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) هست؛ دانلود و اجرا کن. ستاپ با PyInstaller و **Inno Setup** ساخته شده و میان‌بر دسکتاپ و منوی استارت، حذف نصب و نصب بدون نیاز به ادمین دارد. برای ساخت دوباره روی ویندوز، اسکریپت در [`installer/subwatch.iss`](installer/subwatch.iss) و فایل PyInstaller در [`installer/subwatch.spec`](installer/subwatch.spec) هست.
 
-The final `Setup.exe` is built on Windows itself: PyInstaller builds the app exe, then **Inno Setup Compiler** builds the professional installer (desktop/Start-menu shortcuts, uninstaller, no-admin per-user install). Ready-made script: [`installer/subwatch.iss`](installer/subwatch.iss), PyInstaller spec: [`installer/subwatch.spec`](installer/subwatch.spec).
+The ready-made **`ShM-SubWatch-Setup.exe`** is in the [v0.1.0 release](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) — download and run it. It is built with PyInstaller and **Inno Setup** (desktop/Start-menu shortcuts, uninstaller, no-admin per-user install). To rebuild on Windows, use [`installer/subwatch.iss`](installer/subwatch.iss) and [`installer/subwatch.spec`](installer/subwatch.spec).
 
 ```bat
 py -3 -m pip install pyinstaller
@@ -120,14 +128,40 @@ py -3 -m unittest discover -s tests -v      # Windows
 
 - [ ] هشدار تلگرام/ایمیل قبل از تمدید / Telegram & email renewal alerts
 - [ ] داشبورد وب با نمودار هزینه ماهانه / Web dashboard with monthly-cost charts
-- [ ] انتشار `ShM-SubWatch-Setup.exe` آماده در GitHub Releases / Prebuilt Windows Setup.exe in GitHub Releases
+- [x] انتشار `ShM-SubWatch-Setup.exe` آماده در GitHub Releases / Prebuilt Windows Setup.exe in GitHub Releases
 - [ ] بسته‌بندی تک‌فایل اجرایی لینوکس (PyInstaller) / Single-file Linux executable (PyInstaller)
 - [ ] تقویم شمسی در گزارش‌ها / Jalali calendar in reports
+
+## عیب‌یابی / Troubleshooting
+
+| مشکل / Problem | راه‌حل / Fix |
+| --- | --- |
+| `install.bat` پایتون را پیدا نمی‌کند / Python not found | Python 3.12+ را با تیک **Add python.exe to PATH** نصب و دوباره اجرا کن / Install Python 3.12+ with **Add python.exe to PATH**, then retry |
+| دستور `subwatch` پیدا نمی‌شود / Command not found | از اجرای مستقیم `python -m subwatch` با `PYTHONPATH=src` استفاده کن / Use the direct `PYTHONPATH=src` form |
+| داده‌ها کجا هستند؟ / Where is my data? | ویندوز `%APPDATA%\ShM-SubWatch\subwatch.db`، لینوکس `~/.local/share/shm-subwatch/subwatch.db`؛ با `subwatch backup` پشتیبان بگیر / Back it up with `subwatch backup` |
+| مجموع ارزها با هم جمع نمی‌شود / Totals are not combined | عمدی است؛ نرخ تبدیل حدسی نداریم و مجموع هر ارز جداست / By design: no guessed exchange rates |
+
+## امنیت و حریم خصوصی / Security and privacy
+
+داده اشتراک‌ها محلی در SQLite روی دستگاه خودت می‌ماند و نسخه وب فقط در `localStorage` مرورگر توست؛ حساب و سروری در کار نیست. گزارش آسیب‌پذیری: [`SECURITY.md`](SECURITY.md).
+
+Subscription data stays local in SQLite on your device; the web version uses only your browser's `localStorage`. There is no account and no server. Vulnerability reports: [`SECURITY.md`](SECURITY.md).
+
+## محدودیت‌ها / Limitations
+
+هشدار تمدید داخل خود برنامه و با دستور `alerts` دیده می‌شود و هنوز هشدار تلگرام/ایمیل ندارد. تاریخ‌ها میلادی‌اند و تقویم شمسی در نقشه راه است. تبدیل ارز انجام نمی‌شود.
+
+Renewal alerts are shown in the app via `alerts`; Telegram/email alerts are not included yet. Dates are Gregorian, with a Jalali calendar on the roadmap. No currency conversion is performed.
+
+## مستندات / Documentation
+
+- [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [LICENSE](LICENSE)
+- CI: [Actions](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/actions)
 
 ## نویسنده / Author
 
 **شایان منوری (Shayan Monavari)** — Sh.M Labs
-🌐 https://shayanmonavari.ir · GitHub: [@Shayanmonavari1388](https://github.com/Shayanmonavari1388)
+https://shayanmonavari.ir · GitHub: [@Shayanmonavari1388](https://github.com/Shayanmonavari1388)
 
 ## مجوز / License
 
