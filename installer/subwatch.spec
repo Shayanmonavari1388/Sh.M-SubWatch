@@ -46,6 +46,6 @@ exe = EXE(
     bootloader_ignore_signals=False,
     strip=False,
     upx=True,
-    console=True,  # CLI app: keep the console window
+    console=False,  # GUI app: no console window
     icon=ICON,
 )
