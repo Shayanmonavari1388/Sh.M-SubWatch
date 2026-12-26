@@ -15,7 +15,7 @@
 ; to an all-users install (Program Files) from the setup wizard.
 
 #define MyAppName "Sh.M-SubWatch"
-#define MyAppVersion "0.2.1"
+#define MyAppVersion "0.3.0"
 #define MyAppPublisher "Shayan Monavari (Sh.M)"
 #define MyAppURL "https://shm.shayanmonavari.ir"
 #define MyAppWebURL "https://subwatch.shayanmonavari.ir"

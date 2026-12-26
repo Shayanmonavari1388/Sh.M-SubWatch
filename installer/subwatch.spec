@@ -1,25 +1,24 @@
 # PyInstaller spec for Sh.M SubWatch (build on Windows for a Windows .exe).
 # Usage (Windows, from the project root):
-#   py -3 -m pip install pyinstaller
+#   py -3 -m pip install pyinstaller customtkinter Pillow
 #   py -3 -m PyInstaller installer\subwatch.spec
 # Result: dist\SubWatch.exe  (single file, no Python needed on target PCs)
 # Then compile installer\subwatch.iss with Inno Setup Compiler to get
 # dist\ShM-SubWatch-Setup.exe
-import base64, os, struct
+import base64, os
+from PyInstaller.utils.hooks import collect_all
 
 ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
 
-# Build subwatch.ico from the embedded PNG (installer/icon.b64) so the
-# exe, installer and shortcuts carry the real Sh.M-SubWatch icon.
+# Multi-size .ico (16-256px) decoded from installer/icon-ico.b64 so the
+# exe, title bar, taskbar, installer and shortcuts all show the real
+# Sh.M-SubWatch icon at every size Windows asks for.
 ICON = None
-_b64 = os.path.join(ROOT, "installer", "icon.b64")
-if os.path.exists(_b64):
-    _png = base64.b64decode(open(_b64, "rb").read())
+_ico_b64 = os.path.join(ROOT, "installer", "icon-ico.b64")
+if os.path.exists(_ico_b64):
     ICON = os.path.join(ROOT, "installer", "subwatch.ico")
     with open(ICON, "wb") as _f:
-        _f.write(struct.pack("<HHH", 0, 1, 1))
-        _f.write(struct.pack("<BBBBHHII", 0, 0, 0, 0, 1, 32, len(_png), 22))
-        _f.write(_png)
+        _f.write(base64.b64decode(open(_ico_b64, "rb").read()))
 
 # Wizard branding images for Inno Setup (decoded from embedded BMPs so
 # the installer shows the Sh.M-SubWatch icon on navy, no binary in repo).
@@ -29,13 +28,17 @@ for _name in ("wizard-large", "wizard-small"):
         with open(os.path.join(ROOT, "installer", _name + ".bmp"), "wb") as _f:
             _f.write(base64.b64decode(open(_src, "rb").read()))
 
+# CustomTkinter ships theme JSON + fonts as package data: collect it all,
+# plus the bundled app icon used in the header / title bar.
+_ctk_datas, _ctk_binaries, _ctk_hidden = collect_all("customtkinter")
+_datas = _ctk_datas + [(os.path.join(ROOT, "src", "subwatch", "icon.b64"), "subwatch")]
 
 a = Analysis(
     [os.path.join(ROOT, "installer", "entry.py")],
     pathex=[os.path.join(ROOT, "src")],
-    binaries=[],
-    datas=[],
-    hiddenimports=[],
+    binaries=_ctk_binaries,
+    datas=_datas,
+    hiddenimports=_ctk_hidden,
     hookspath=[],
     runtime_hooks=[],
     excludes=[],

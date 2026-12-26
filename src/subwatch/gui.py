@@ -1,145 +1,364 @@
-"""Sh.M-SubWatch desktop GUI — dark, Persian-first, stdlib tkinter only."""
+"""Sh.M-SubWatch desktop GUI — professional dark navy, Persian RTL.
+
+Built with CustomTkinter (rounded cards, real app icon in the title bar,
+taskbar and header). Design system: solid navy surfaces, one blue brand
+color, cyan/amber/green only for state, Segoe UI / Tahoma typography.
+"""
 from __future__ import annotations
-import tkinter as tk
-from tkinter import ttk, messagebox
-from .core import Subscription, totals_by_currency, upcoming_renewals, advance_renewal
+
+import base64
+import io
+import webbrowser
+from pathlib import Path
+from tkinter import messagebox
+
+import customtkinter as ctk
+from PIL import Image
+
+from . import __version__
+from .core import Subscription, advance_renewal, totals_by_currency, upcoming_renewals
 from .db import Store
 
-BG="#050b18"; SURF="#0b1526"; SURF2="#101e36"; BLUE="#1e9bff"; CYAN="#22d3ee"
-TEXT="#eaf2ff"; MUTED="#93a7c4"; AMBER="#f5b544"; RED="#ff6b6b"; GREEN="#2fbf9b"
-CUR={"IRT":"تومان","IRR":"ریال","USD":"دلار"}
-PER={"weekly":"هفتگی","monthly":"ماهانه","yearly":"سالانه"}
-RCUR={v:k for k,v in CUR.items()}; RPER={v:k for k,v in PER.items()}
+# --- design tokens -------------------------------------------------------
+BG = "#071224"        # window background (deep navy)
+SURF = "#0c1a30"      # card surface
+SURF2 = "#12233f"     # raised surface / inputs
+LINE = "#1d3357"      # borders
+TEXT = "#eaf2ff"
+MUTED = "#93a7c4"
+BLUE = "#1e9bff"      # brand
+BLUE_D = "#0f7fd6"
+CYAN = "#22d3ee"
+AMBER = "#f5b544"
+RED = "#ff6b6b"
+GREEN = "#2fbf9b"
+FONT = "Segoe UI"
 
-def fmt(n):
-    return f"{n:,.0f}" if abs(n-round(n))<.005 else f"{n:,.2f}"
+CUR = {"IRT": "تومان", "IRR": "ریال", "USD": "دلار"}
+PER = {"weekly": "هفتگی", "monthly": "ماهانه", "yearly": "سالانه"}
+RCUR = {v: k for k, v in CUR.items()}
+RPER = {v: k for k, v in PER.items()}
+AVATAR_COLORS = ["#1e9bff", "#2fbf9b", "#f5b544", "#a78bfa", "#fb7185", "#22d3ee"]
 
-class App(tk.Tk):
+
+def fmt(n: float) -> str:
+    return f"{n:,.0f}" if abs(n - round(n)) < .005 else f"{n:,.2f}"
+
+
+def load_icon_image(size: int) -> Image.Image | None:
+    """Decode the bundled real app icon (src/subwatch/icon.b64)."""
+    try:
+        raw = base64.b64decode((Path(__file__).parent / "icon.b64").read_bytes())
+        return Image.open(io.BytesIO(raw)).convert("RGBA").resize((size, size), Image.LANCZOS)
+    except Exception:
+        return None
+
+
+class App(ctk.CTk):
     def __init__(self, db=None):
         super().__init__()
+        ctk.set_appearance_mode("dark")
         self.title("Sh.M-SubWatch — مدیریت اشتراک‌ها")
-        self.geometry("1080x680"); self.minsize(900,560); self.configure(bg=BG)
-        self.store=Store(db) if db else Store()
-        self.edit_id=None
-        self._style(); self._build(); self.refresh()
-    def _style(self):
-        s=ttk.Style(self); s.theme_use("clam")
-        s.configure(".",background=BG,foreground=TEXT,font=("Segoe UI",11))
-        s.configure("TFrame",background=BG); s.configure("Card.TFrame",background=SURF)
-        s.configure("TLabel",background=BG,foreground=TEXT)
-        s.configure("Card.TLabel",background=SURF,foreground=TEXT)
-        s.configure("Muted.TLabel",background=BG,foreground=MUTED,font=("Segoe UI",10))
-        s.configure("Title.TLabel",background=BG,foreground=TEXT,font=("Segoe UI",20,"bold"))
-        s.configure("H.TLabel",background=SURF,foreground=CYAN,font=("Segoe UI",12,"bold"))
-        s.configure("TEntry",fieldbackground=SURF2,foreground=TEXT,insertcolor=TEXT,bordercolor="#1d3357")
-        s.configure("TCombobox",fieldbackground=SURF2,foreground=TEXT,arrowcolor=CYAN)
-        s.map("TCombobox",fieldbackground=[("readonly",SURF2)],foreground=[("readonly",TEXT)])
-        s.configure("TButton",background=SURF2,foreground=TEXT,borderwidth=0,padding=(14,8))
-        s.map("TButton",background=[("active","#18335c")])
-        s.configure("Primary.TButton",background=BLUE,foreground="#ffffff",font=("Segoe UI",11,"bold"))
-        s.map("Primary.TButton",background=[("active","#0f7fd6")])
-        s.configure("Danger.TButton",background="#3a1620",foreground=RED)
-        s.configure("Treeview",background=SURF,fieldbackground=SURF,foreground=TEXT,rowheight=34,borderwidth=0)
-        s.configure("Treeview.Heading",background=SURF2,foreground=CYAN,font=("Segoe UI",11,"bold"),borderwidth=0)
-        s.map("Treeview",background=[("selected","#173a6b")],foreground=[("selected","#ffffff")])
-        s.configure("TCheckbutton",background=SURF,foreground=TEXT)
-        s.map("TCheckbutton",background=[("active",SURF)])
+        self.geometry("1180x820")
+        self.minsize(980, 620)
+        self.configure(fg_color=BG)
+        # Real icon in title bar + taskbar (Windows picks it up from here
+        # and from the exe resource embedded by PyInstaller).
+        icon = load_icon_image(256)
+        if icon is not None:
+            from PIL import ImageTk
+            self._icon_photo = ImageTk.PhotoImage(icon)
+            self.iconphoto(True, self._icon_photo)
+        self.store = Store(db) if db else Store()
+        self.edit_id = None
+        self.selected_id = None
+        self._build()
+        self.refresh()
+
+    # --- layout ----------------------------------------------------------
     def _build(self):
-        head=ttk.Frame(self,padding=(20,16,20,8)); head.pack(fill="x")
-        ttk.Label(head,text="Sh.M-SubWatch",style="Title.TLabel").pack(side="right")
-        ttk.Label(head,text="مدیریت اشتراک‌ها و هزینه‌های نرم‌افزاری",style="Muted.TLabel").pack(side="right",padx=14)
-        self.warn=ttk.Label(self,text="",foreground=AMBER,background=BG,font=("Segoe UI",11,"bold"))
-        self.warn.pack(fill="x",padx=20)
-        self.totals=ttk.Label(self,text="",style="Muted.TLabel"); self.totals.pack(fill="x",padx=20,pady=(2,8))
-        body=ttk.Frame(self,padding=(20,0,20,16)); body.pack(fill="both",expand=True)
-        # form (right side visually for RTL feel)
-        form=ttk.Frame(body,style="Card.TFrame",padding=16,width=300); form.pack(side="right",fill="y",padx=(14,0)); form.pack_propagate(False)
-        ttk.Label(form,text="اشتراک",style="H.TLabel").pack(anchor="e",pady=(0,10))
-        self.vars={}
-        fields=[("name","نام اشتراک"),("amount","مبلغ"),("renewal","تاریخ تمدید (YYYY-MM-DD)"),("category","دسته‌بندی"),("note","یادداشت")]
-        for key,label in fields:
-            ttk.Label(form,text=label,style="Card.TLabel").pack(anchor="e",pady=(8,2))
-            v=tk.StringVar(); self.vars[key]=v
-            e=ttk.Entry(form,textvariable=v,justify="right"); e.pack(fill="x")
-        ttk.Label(form,text="ارز",style="Card.TLabel").pack(anchor="e",pady=(8,2))
-        self.cur=tk.StringVar(value="تومان")
-        ttk.Combobox(form,textvariable=self.cur,values=list(CUR.values()),state="readonly",justify="right").pack(fill="x")
-        ttk.Label(form,text="دوره",style="Card.TLabel").pack(anchor="e",pady=(8,2))
-        self.per=tk.StringVar(value="ماهانه")
-        ttk.Combobox(form,textvariable=self.per,values=list(PER.values()),state="readonly",justify="right").pack(fill="x")
-        self.active=tk.BooleanVar(value=True)
-        ttk.Checkbutton(form,text="فعال است",variable=self.active).pack(anchor="e",pady=10)
-        ttk.Button(form,text="ذخیره اشتراک",style="Primary.TButton",command=self.save).pack(fill="x",pady=(6,6))
-        ttk.Button(form,text="فرم جدید",command=self.clear).pack(fill="x")
-        # list
-        left=ttk.Frame(body); left.pack(side="left",fill="both",expand=True)
-        bar=ttk.Frame(left); bar.pack(fill="x",pady=(0,8))
-        ttk.Button(bar,text="حذف",style="Danger.TButton",command=self.delete).pack(side="left")
-        ttk.Button(bar,text="تمدید شد",command=self.renew).pack(side="left",padx=8)
-        ttk.Button(bar,text="ویرایش",command=self.load_selected).pack(side="left")
-        self.search=tk.StringVar(); self.search.trace_add("write",lambda *a:self.refresh())
-        ttk.Entry(bar,textvariable=self.search,justify="right",width=28).pack(side="right")
-        ttk.Label(bar,text="جست‌وجو",style="Muted.TLabel").pack(side="right",padx=8)
-        cols=("state","renewal","period","amount","name")
-        self.tree=ttk.Treeview(left,columns=cols,show="headings",selectmode="browse")
-        for c,t,w in [("name","نام",220),("amount","مبلغ",150),("period","دوره",90),("renewal","تمدید",120),("state","وضعیت",90)]:
-            self.tree.heading(c,text=t); self.tree.column(c,width=w,anchor="e")
-        self.tree.pack(fill="both",expand=True)
-        self.tree.bind("<Double-1>",lambda e:self.load_selected())
-        self.tree.tag_configure("warn",foreground=AMBER); self.tree.tag_configure("off",foreground=MUTED)
+        # Header: icon + brand on the right (RTL), version/website on left.
+        head = ctk.CTkFrame(self, fg_color=SURF, corner_radius=0, height=84)
+        head.pack(fill="x")
+        head.pack_propagate(False)
+        icon = load_icon_image(112)
+        if icon is not None:
+            self._head_icon = ctk.CTkImage(icon, size=(56, 56))
+            ctk.CTkLabel(head, image=self._head_icon, text="").pack(side="right", padx=(8, 20), pady=14)
+        titles = ctk.CTkFrame(head, fg_color="transparent")
+        titles.pack(side="right", pady=14)
+        ctk.CTkLabel(titles, text="Sh.M-SubWatch", font=(FONT, 22, "bold"),
+                     text_color=TEXT).pack(anchor="e")
+        ctk.CTkLabel(titles, text="مدیریت اشتراک‌ها و هزینه‌های نرم‌افزاری",
+                     font=(FONT, 12), text_color=MUTED).pack(anchor="e")
+        ctk.CTkButton(head, text=f"نسخه {__version__}", width=86, height=30,
+                      corner_radius=15, fg_color=SURF2, hover_color=SURF2,
+                      text_color=CYAN, font=(FONT, 12, "bold"),
+                      command=lambda: webbrowser.open("https://shm.shayanmonavari.ir")
+                      ).pack(side="left", padx=20, pady=27)
+
+        # Stats row (real numbers only).
+        stats = ctk.CTkFrame(self, fg_color="transparent")
+        stats.pack(fill="x", padx=20, pady=(16, 4))
+        self.stat_labels = {}
+        for key, label, color in [
+            ("count", "اشتراک فعال", BLUE),
+            ("monthly", "هزینه ماهانه", CYAN),
+            ("yearly", "هزینه سالانه", GREEN),
+            ("soon", "تمدید نزدیک (۷ روز)", AMBER),
+        ]:
+            card = ctk.CTkFrame(stats, fg_color=SURF, corner_radius=14,
+                                border_width=1, border_color=LINE)
+            card.pack(side="right", fill="x", expand=True, padx=6)
+            ctk.CTkFrame(card, fg_color=color, height=3, corner_radius=2).pack(fill="x", padx=14, pady=(10, 0))
+            value = ctk.CTkLabel(card, text="—", font=(FONT, 19, "bold"), text_color=TEXT)
+            value.pack(anchor="e", padx=14, pady=(6, 0))
+            ctk.CTkLabel(card, text=label, font=(FONT, 11), text_color=MUTED).pack(
+                anchor="e", padx=14, pady=(0, 10))
+            self.stat_labels[key] = value
+
+        self.warn = ctk.CTkLabel(self, text="", font=(FONT, 12, "bold"), text_color=AMBER)
+        self.warn.pack(fill="x", padx=26, pady=(6, 0))
+
+        body = ctk.CTkFrame(self, fg_color="transparent")
+        body.pack(fill="both", expand=True, padx=20, pady=12)
+
+        # Form card (right, RTL primary column).
+        form = ctk.CTkFrame(body, fg_color=SURF, corner_radius=16,
+                            border_width=1, border_color=LINE, width=320)
+        form.pack(side="right", fill="y", padx=(14, 0))
+        form.pack_propagate(False)
+        inner = ctk.CTkScrollableFrame(form, fg_color="transparent", scrollbar_button_color=LINE,
+                                       scrollbar_button_hover_color=BLUE_D)
+        inner.pack(fill="both", expand=True, padx=10, pady=12)
+        self.form_title = ctk.CTkLabel(inner, text="اشتراک جدید", font=(FONT, 16, "bold"),
+                                       text_color=TEXT)
+        self.form_title.pack(anchor="e", pady=(0, 4))
+        ctk.CTkLabel(inner, text="مشخصات اشتراک را وارد و ذخیره کن.",
+                     font=(FONT, 11), text_color=MUTED).pack(anchor="e", pady=(0, 8))
+
+        self.vars = {}
+        fields = [("name", "نام اشتراک", "مثلاً Netflix"),
+                  ("amount", "مبلغ", "۰"),
+                  ("renewal", "تاریخ تمدید", "YYYY-MM-DD"),
+                  ("category", "دسته‌بندی", "مثلاً سرگرمی"),
+                  ("note", "یادداشت", "اختیاری")]
+        for key, label, ph in fields:
+            ctk.CTkLabel(inner, text=label, font=(FONT, 12), text_color=MUTED).pack(
+                anchor="e", pady=(6, 2))
+            entry = ctk.CTkEntry(inner, height=36, corner_radius=10, fg_color=SURF2,
+                                 border_color=LINE, text_color=TEXT, justify="right",
+                                 placeholder_text=ph, font=(FONT, 13))
+            entry.pack(fill="x")
+            self.vars[key] = entry
+
+        row = ctk.CTkFrame(inner, fg_color="transparent")
+        row.pack(fill="x", pady=(10, 0))
+        per_box = ctk.CTkFrame(row, fg_color="transparent")
+        per_box.pack(side="left", fill="x", expand=True, padx=(0, 6))
+        ctk.CTkLabel(per_box, text="دوره", font=(FONT, 12), text_color=MUTED).pack(anchor="e", pady=(0, 3))
+        self.per = ctk.CTkOptionMenu(per_box, values=list(PER.values()), height=38,
+                                     corner_radius=10, fg_color=SURF2, button_color=LINE,
+                                     button_hover_color=BLUE_D, text_color=TEXT, font=(FONT, 13))
+        self.per.set("ماهانه")
+        self.per.pack(fill="x")
+        cur_box = ctk.CTkFrame(row, fg_color="transparent")
+        cur_box.pack(side="right", fill="x", expand=True, padx=(6, 0))
+        ctk.CTkLabel(cur_box, text="ارز", font=(FONT, 12), text_color=MUTED).pack(anchor="e", pady=(0, 3))
+        self.cur = ctk.CTkOptionMenu(cur_box, values=list(CUR.values()), height=38,
+                                     corner_radius=10, fg_color=SURF2, button_color=LINE,
+                                     button_hover_color=BLUE_D, text_color=TEXT, font=(FONT, 13))
+        self.cur.set("تومان")
+        self.cur.pack(fill="x")
+
+        self.active = ctk.CTkSwitch(inner, text="اشتراک فعال است", font=(FONT, 12),
+                                    text_color=TEXT, progress_color=GREEN,
+                                    button_color=TEXT, button_hover_color=TEXT)
+        self.active.select()
+        self.active.pack(anchor="e", pady=14)
+
+        ctk.CTkButton(inner, text="ذخیره اشتراک", height=44, corner_radius=12,
+                      fg_color=BLUE, hover_color=BLUE_D, text_color="#ffffff",
+                      font=(FONT, 14, "bold"), command=self.save).pack(fill="x")
+        ctk.CTkButton(inner, text="فرم جدید", height=38, corner_radius=12,
+                      fg_color="transparent", hover_color=SURF2, text_color=MUTED,
+                      border_width=1, border_color=LINE, font=(FONT, 12),
+                      command=self.clear).pack(fill="x", pady=(8, 0))
+
+        # List column.
+        left = ctk.CTkFrame(body, fg_color="transparent")
+        left.pack(side="left", fill="both", expand=True)
+        bar = ctk.CTkFrame(left, fg_color="transparent")
+        bar.pack(fill="x", pady=(0, 10))
+        self.search = ctk.CTkEntry(bar, height=40, corner_radius=12, fg_color=SURF,
+                                   border_color=LINE, text_color=TEXT, justify="right",
+                                   placeholder_text="جست‌وجو در اشتراک‌ها…", font=(FONT, 13))
+        self.search.pack(side="right", fill="x", expand=True, padx=(10, 0))
+        self.search.bind("<KeyRelease>", lambda e: self.refresh())
+        for text, cmd, fg, tc in [
+            ("ویرایش", self.load_selected, SURF2, TEXT),
+            ("تمدید شد", self.renew, SURF2, GREEN),
+            ("حذف", self.delete, "#3a1620", RED),
+        ]:
+            ctk.CTkButton(bar, text=text, width=92, height=40, corner_radius=12,
+                          fg_color=fg, hover_color=LINE, text_color=tc,
+                          font=(FONT, 12, "bold"), command=cmd).pack(side="left", padx=(0, 8))
+
+        self.list_frame = ctk.CTkScrollableFrame(left, fg_color=SURF, corner_radius=16,
+                                                 border_width=1, border_color=LINE)
+        self.list_frame.pack(fill="both", expand=True)
+
+        foot = ctk.CTkLabel(self, text="Sh.M · Shayan Monavari — داده‌ها فقط روی دستگاه خودت ذخیره می‌شوند.",
+                            font=(FONT, 10), text_color=MUTED)
+        foot.pack(pady=(0, 10))
+
+    # --- data / rendering --------------------------------------------------
     def refresh(self):
-        subs=self.store.list(self.search.get().strip() if hasattr(self,"search") else "")
-        for i in self.tree.get_children(): self.tree.delete(i)
-        soon={s.id:d for s,d in upcoming_renewals(self.store.list(),7)}
+        query = self.search.get().strip() if hasattr(self, "search") else ""
+        subs = self.store.list(query)
+        all_subs = self.store.list()
+        for child in self.list_frame.winfo_children():
+            child.destroy()
+        soon = {s.id: d for s, d in upcoming_renewals(all_subs, 7)}
+        if not subs:
+            icon = load_icon_image(144)
+            if icon is not None:
+                self._empty_icon = ctk.CTkImage(icon, size=(72, 72))
+                ctk.CTkLabel(self.list_frame, image=self._empty_icon, text="").pack(pady=(60, 10))
+            ctk.CTkLabel(self.list_frame, text="هنوز اشتراکی ثبت نشده است",
+                         font=(FONT, 16, "bold"), text_color=TEXT).pack()
+            ctk.CTkLabel(self.list_frame,
+                         text="از فرم سمت راست اولین اشتراکت را اضافه کن تا هزینه‌ها و تمدیدها را زیر نظر بگیری.",
+                         font=(FONT, 12), text_color=MUTED).pack(pady=(4, 60))
         for s in subs:
-            tag="off" if not s.active else ("warn" if s.id in soon else "")
-            self.tree.insert("", "end", iid=str(s.id), tags=(tag,), values=(
-                "فعال" if s.active else "غیرفعال", s.next_renewal or "—", PER[s.period],
-                f"{fmt(s.amount)} {CUR[s.currency]}", s.name))
-        tot=totals_by_currency(self.store.list())
-        self.totals.config(text="  •  ".join(
-            f"{CUR[c]}: ماهانه {fmt(v['monthly'])} / سالانه {fmt(v['yearly'])} ({int(v['count'])} اشتراک)"
-            for c,v in tot.items()) or "هنوز اشتراک فعالی ثبت نشده است.")
-        up=upcoming_renewals(self.store.list(),7)
-        self.warn.config(text=("⚠ تمدید نزدیک: "+", ".join(
-            f"{s.name} ({'گذشته' if d<0 else 'امروز' if d==0 else f'{d} روز دیگر'})" for s,d in up)) if up else "")
+            self._row(s, soon.get(s.id))
+
+        tot = totals_by_currency(all_subs)
+        active = sum(1 for s in all_subs if s.active)
+        self.stat_labels["count"].configure(text=str(active))
+        self.stat_labels["monthly"].configure(
+            text="  ·  ".join(f"{fmt(v['monthly'])} {CUR[c]}" for c, v in tot.items()) or "—")
+        self.stat_labels["yearly"].configure(
+            text="  ·  ".join(f"{fmt(v['yearly'])} {CUR[c]}" for c, v in tot.items()) or "—")
+        up = upcoming_renewals(all_subs, 7)
+        self.stat_labels["soon"].configure(text=str(len(up)))
+        self.warn.configure(text=("تمدید نزدیک: " + "، ".join(
+            f"{s.name} ({'گذشته' if d < 0 else 'امروز' if d == 0 else f'{d} روز دیگر'})"
+            for s, d in up)) if up else "")
+
+    def _row(self, s: Subscription, days_left):
+        selected = s.id == self.selected_id
+        row = ctk.CTkFrame(self.list_frame, fg_color=SURF2 if selected else SURF,
+                           corner_radius=12, border_width=1,
+                           border_color=BLUE if selected else LINE, height=68)
+        row.pack(fill="x", padx=10, pady=5)
+        row.pack_propagate(False)
+        color = AVATAR_COLORS[sum(s.name.encode()) % len(AVATAR_COLORS)]
+        avatar = ctk.CTkLabel(row, text=(s.name.strip()[:1] or "?").upper(), width=44, height=44,
+                              corner_radius=22, fg_color=color, text_color="#071224",
+                              font=(FONT, 17, "bold"))
+        avatar.pack(side="right", padx=(10, 14), pady=12)
+        name_box = ctk.CTkFrame(row, fg_color="transparent")
+        name_box.pack(side="right", pady=12)
+        ctk.CTkLabel(name_box, text=s.name, font=(FONT, 14, "bold"),
+                     text_color=TEXT if s.active else MUTED).pack(anchor="e")
+        ctk.CTkLabel(name_box, text=s.category or "other", font=(FONT, 11),
+                     text_color=MUTED).pack(anchor="e")
+        # status / renewal badge (left side)
+        if not s.active:
+            badge, bcolor = "غیرفعال", MUTED
+        elif days_left is not None and days_left < 0:
+            badge, bcolor = "تمدید گذشته", RED
+        elif days_left is not None:
+            badge, bcolor = ("امروز" if days_left == 0 else f"{days_left} روز تا تمدید"), AMBER
+        else:
+            badge, bcolor = "فعال", GREEN
+        ctk.CTkLabel(row, text=badge, font=(FONT, 11, "bold"), text_color=bcolor,
+                     fg_color=BG, corner_radius=11, width=110, height=26).pack(
+            side="left", padx=14, pady=21)
+        meta = ctk.CTkFrame(row, fg_color="transparent")
+        meta.pack(side="left", pady=12)
+        ctk.CTkLabel(meta, text=f"{fmt(s.amount)} {CUR[s.currency]}",
+                     font=(FONT, 14, "bold"), text_color=TEXT).pack(anchor="w")
+        ctk.CTkLabel(meta, text=f"{PER[s.period]} · {s.next_renewal or 'بدون تاریخ'}",
+                     font=(FONT, 11), text_color=MUTED).pack(anchor="w")
+        for widget in (row, avatar, name_box, meta):
+            widget.bind("<Button-1>", lambda e, sid=s.id: self.select(sid))
+            widget.bind("<Double-Button-1>", lambda e, sid=s.id: (self.select(sid), self.load_selected()))
+
+    def select(self, sub_id):
+        self.selected_id = sub_id
+        self.refresh()
+
+    # --- actions -----------------------------------------------------------
     def clear(self):
-        self.edit_id=None
-        for v in self.vars.values(): v.set("")
-        self.cur.set("تومان"); self.per.set("ماهانه"); self.active.set(True)
+        self.edit_id = None
+        self.form_title.configure(text="اشتراک جدید")
+        for entry in self.vars.values():
+            entry.delete(0, "end")
+        self.cur.set("تومان")
+        self.per.set("ماهانه")
+        self.active.select()
+
     def selected(self):
-        sel=self.tree.selection()
-        return self.store.get(int(sel[0])) if sel else None
+        return self.store.get(self.selected_id) if self.selected_id else None
+
     def load_selected(self):
-        s=self.selected()
-        if not s: return
-        self.edit_id=s.id
-        self.vars["name"].set(s.name); self.vars["amount"].set(fmt(s.amount).replace(",",""))
-        self.vars["renewal"].set(s.next_renewal); self.vars["category"].set(s.category); self.vars["note"].set(s.note)
-        self.cur.set(CUR[s.currency]); self.per.set(PER[s.period]); self.active.set(s.active)
+        s = self.selected()
+        if not s:
+            messagebox.showinfo("Sh.M-SubWatch", "اول یک اشتراک را از فهرست انتخاب کن.")
+            return
+        self.edit_id = s.id
+        self.form_title.configure(text=f"ویرایش: {s.name}")
+        values = {"name": s.name, "amount": fmt(s.amount).replace(",", ""),
+                  "renewal": s.next_renewal, "category": s.category, "note": s.note}
+        for key, value in values.items():
+            self.vars[key].delete(0, "end")
+            self.vars[key].insert(0, value)
+        self.cur.set(CUR[s.currency])
+        self.per.set(PER[s.period])
+        self.active.select() if s.active else self.active.deselect()
+
     def save(self):
         try:
-            amount=float(self.vars["amount"].get().replace(",","").replace("٬","").strip() or 0)
-            s=Subscription(name=self.vars["name"].get().strip(),amount=amount,
-                currency=RCUR[self.cur.get()],period=RPER[self.per.get()],
+            amount = float(self.vars["amount"].get().replace(",", "").replace("٬", "").strip() or 0)
+            s = Subscription(
+                name=self.vars["name"].get().strip(), amount=amount,
+                currency=RCUR[self.cur.get()], period=RPER[self.per.get()],
                 next_renewal=self.vars["renewal"].get().strip(),
                 category=self.vars["category"].get().strip() or "other",
-                note=self.vars["note"].get().strip(),active=self.active.get(),id=self.edit_id)
+                note=self.vars["note"].get().strip(),
+                active=bool(self.active.get()), id=self.edit_id)
             self.store.update(s) if self.edit_id else self.store.add(s)
+            self.selected_id = s.id
         except Exception as e:
-            messagebox.showerror("Sh.M-SubWatch",f"ورودی درست نیست:\n{e}"); return
-        self.clear(); self.refresh()
+            messagebox.showerror("Sh.M-SubWatch", f"ورودی درست نیست:\n{e}")
+            return
+        self.clear()
+        self.refresh()
+
     def delete(self):
-        s=self.selected()
-        if s and messagebox.askyesno("حذف اشتراک",f"«{s.name}» حذف شود؟"):
-            self.store.delete(s.id); self.clear(); self.refresh()
+        s = self.selected()
+        if s and messagebox.askyesno("حذف اشتراک", f"«{s.name}» حذف شود؟"):
+            self.store.delete(s.id)
+            self.selected_id = None
+            self.clear()
+            self.refresh()
+
     def renew(self):
-        s=self.selected()
+        s = self.selected()
         if not s or not s.next_renewal:
-            messagebox.showinfo("Sh.M-SubWatch","اول یک اشتراک با تاریخ تمدید انتخاب کن."); return
-        s.next_renewal=advance_renewal(s.next_renewal,s.period); self.store.update(s); self.refresh()
+            messagebox.showinfo("Sh.M-SubWatch", "اول یک اشتراک با تاریخ تمدید انتخاب کن.")
+            return
+        s.next_renewal = advance_renewal(s.next_renewal, s.period)
+        self.store.update(s)
+        self.refresh()
+
 
 def main(db=None):
-    App(db).mainloop(); return 0
-if __name__=="__main__":
+    App(db).mainloop()
+    return 0
+
+
+if __name__ == "__main__":
     raise SystemExit(main())
