@@ -65,11 +65,11 @@ Result: `dist\ShM-SubWatch-Setup.exe`. Get Inno Setup 6 from https://jrsoftware.
 
 ## لینوکس و macOS / Linux & macOS
 
-**لینوکس:** فایل `ShM-SubWatch-linux-x86_64.tar.gz` را از [Releases](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) بگیر، بازش کن و `./shm-subwatch` را اجرا کن (بدون نیاز به پایتون). برای نصب کاربری با آیکون و میان‌بر منوی برنامه‌ها: `bash install.sh`. ساخت از سورس: `bash installer/build-linux.sh`
+**لینوکس (همه توزیع‌ها، x86_64):** فایل `ShM-SubWatch-x86_64.AppImage` را از [Releases](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) بگیر و اجرا کن: `chmod +x ShM-SubWatch-x86_64.AppImage && ./ShM-SubWatch-x86_64.AppImage` (بدون نیاز به پایتون یا نصب؛ اوبونتو/دبیان/مینت/فدورا/آرچ و...). اگر FUSE نداری: `--appimage-extract-and-run` را اضافه کن یا فایل `ShM-SubWatch-linux-x86_64.tar.gz` را بگیر، بازش کن و `./shm-subwatch` را اجرا کن؛ برای نصب کاربری با آیکون و میان‌بر منوی برنامه‌ها داخل آن `bash install.sh`. نیازمند glibc 2.35+ (اوبونتو 22.04 / دبیان 12 یا جدیدتر)؛ سیستم‌های ARM64 نسخه جدا می‌خواهند. ساخت از سورس: `bash installer/build-linux.sh`
 
 **macOS:** فایل `ShM-SubWatch-macos.zip` را از Releases بگیر و `ShM-SubWatch.app` را به Applications بکش. برنامه هنوز امضا/نوتارایز نشده است، پس اجرای اول: راست‌کلیک روی برنامه ← Open ← Open. ساخت از سورس روی مک: `bash installer/build-macos.sh`
 
-**Linux:** download `ShM-SubWatch-linux-x86_64.tar.gz` from [Releases](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest), extract and run `./shm-subwatch` (no Python needed). For a per-user install with icon and app-menu launcher: `bash install.sh`. Build from source: `bash installer/build-linux.sh`
+**Linux (all distros, x86_64):** download `ShM-SubWatch-x86_64.AppImage` from [Releases](https://github.com/Shayanmonavari1388/Sh.M-SubWatch/releases/latest) and run it: `chmod +x ShM-SubWatch-x86_64.AppImage && ./ShM-SubWatch-x86_64.AppImage` (no Python, no install; Ubuntu/Debian/Mint/Fedora/Arch/...). No FUSE? Add `--appimage-extract-and-run`, or use `ShM-SubWatch-linux-x86_64.tar.gz`: extract, run `./shm-subwatch`, or `bash install.sh` for a per-user install with icon and app-menu launcher. Requires glibc 2.35+ (Ubuntu 22.04 / Debian 12 or newer); ARM64 machines need a separate ARM build. Build from source: `bash installer/build-linux.sh`
 
 **macOS:** download `ShM-SubWatch-macos.zip` from Releases and drag `ShM-SubWatch.app` to Applications. The app is not code-signed/notarized yet, so first launch: right-click the app → Open → Open. Build from source on a Mac: `bash installer/build-macos.sh`
 

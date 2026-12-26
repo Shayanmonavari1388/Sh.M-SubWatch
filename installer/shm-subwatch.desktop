@@ -7,6 +7,6 @@ Comment[fa]=مدیریت اشتراک‌ها و هزینه‌های نرم‌ا�
 Exec=shm-subwatch
 Icon=shm-subwatch
 Terminal=false
-Categories=Office;Finance;Utility;
+Categories=Utility;Finance;
 Keywords=subscriptions;budget;renewal;telegram;اشتراک;هزینه;
 StartupWMClass=ShM.SubWatch
