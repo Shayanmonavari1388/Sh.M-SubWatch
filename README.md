@@ -1,6 +1,6 @@
 <div align="center">
 
-# Sh.M SubWatch
+# Sh.M-SubWatch
 
 **Subscription and software-cost manager for Windows and Linux — Persian (RTL) and English.**
 
@@ -160,9 +160,9 @@ Renewal alerts are shown in the app via `alerts`; Telegram/email alerts are not 
 
 ## نویسنده / Author
 
-**شایان منوری (Shayan Monavari)** — Sh.M Labs
+**شایان منوری (Shayan Monavari)** — Sh.M
 https://shayanmonavari.ir · GitHub: [@Shayanmonavari1388](https://github.com/Shayanmonavari1388)
 
 ## مجوز / License
 
-MIT © Shayan Monavari — Sh.M Labs
+MIT © Shayan Monavari — Sh.M

@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please do not open a public issue for a security problem in Sh.M SubWatch.
+Please do not open a public issue for a security problem in Sh.M-SubWatch.
 
 Contact the maintainer through [shayanmonavari.ir](https://shayanmonavari.ir) with:
 

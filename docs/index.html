@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sh.M SubWatch — مدیریت اشتراک‌ها</title>
+<title>Sh.M-SubWatch — مدیریت اشتراک‌ها</title>
 <meta name="description" content="SubWatch اشتراک‌ها و هزینه‌های نرم‌افزاری را یک‌جا نشان می‌دهد و قبل از تمدید خبر می‌دهد. رایگان، فارسی و انگلیسی، ویندوز و لینوکس.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -137,7 +137,7 @@ footer a{color:var(--muted)}
 <nav><div class="wrap">
   <a class="brand" href="#">
     <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="23" height="23" rx="6" stroke="#34c47c" stroke-width="2"/><path d="M7 13.5a6 6 0 1 1 1.8 4.2" stroke="#34c47c" stroke-width="2" stroke-linecap="round"/><path d="M6.5 18.5v-4h4" stroke="#34c47c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    Sh.M SubWatch
+    Sh.M-SubWatch
   </a>
   <div class="nav-links">
     <a href="#features" id="navFeatures"></a>
@@ -214,7 +214,7 @@ function landing(t){return `
   </div>
   <p class="hero-note">${t.heroNote}</p>
   <div class="window">
-    <div class="window-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-inline-start:8px">Sh.M SubWatch</span></div>
+    <div class="window-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-inline-start:8px">Sh.M-SubWatch</span></div>
     <div class="window-body">
       ${t.sample.map(s=>`<div class="wrow"><div><div class="wname">${s[0]}</div><div class="wmeta">${s[1]}</div></div><span class="pill ${s[3]}">${s[2]}</span></div>`).join("")}
       <div class="wtotal"><span>${t.sampleTotalLabel}</span><span>${t.sampleTotal}</span></div>
@@ -248,7 +248,7 @@ function landing(t){return `
 </section>`;}
 const T={
  fa:{dir:"rtl",navFeatures:"قابلیت‌ها",navInstall:"نصب",navTool:"ابزار آنلاین",
-  eyebrow:"Sh.M Labs · رایگان و متن‌باز",
+  eyebrow:"Sh.M · رایگان و متن‌باز",
   h1:"اشتراک‌هایت را گم نکن؛ قبل از تمدید خبردار شو",
   lead:"SubWatch همه اشتراک‌ها و هزینه‌های نرم‌افزاری‌ات را یک‌جا نشان می‌دهد: ماهانه و سالانه چقدر می‌پردازی، کدام اشتراک نزدیک تمدید است و کجا داری برای چیزی که دیگر استفاده نمی‌کنی پول می‌دهی.",
   download:"دانلود برای ویندوز و لینوکس",tryOnline:"استفاده آنلاین",github:"مشاهده در GitHub",
@@ -284,9 +284,9 @@ const T={
   del:"حذف",off:"غیرفعال",on:"فعال",today:"امروز",tomorrow:"فردا",
   inDays:n=>n+" روز دیگر",overdue:n=>n+" روز گذشته",
   periods:{weekly:"هفتگی",monthly:"ماهانه",yearly:"سالانه"},currencies:{IRR:"ریال",IRT:"تومان",USD:"دلار"},
-  footer:"Sh.M SubWatch · ساخته شایان منوری — Sh.M Labs"},
+  footer:"Sh.M-SubWatch · ساخته شایان منوری — Sh.M"},
  en:{dir:"ltr",navFeatures:"Features",navInstall:"Install",navTool:"Online tool",
-  eyebrow:"Sh.M Labs · Free and open source",
+  eyebrow:"Sh.M · Free and open source",
   h1:"Never lose track of a subscription again",
   lead:"SubWatch shows all your subscriptions and software costs in one place: what you pay monthly and yearly, what renews soon, and where you are still paying for things you no longer use.",
   download:"Download for Windows & Linux",tryOnline:"Use it online",github:"View on GitHub",
@@ -322,7 +322,7 @@ const T={
   del:"Delete",off:"Disable",on:"Enable",today:"today",tomorrow:"tomorrow",
   inDays:n=>"in "+n+" days",overdue:n=>n+" days overdue",
   periods:{weekly:"Weekly",monthly:"Monthly",yearly:"Yearly"},currencies:{IRR:"Rial",IRT:"Toman",USD:"USD"},
-  footer:"Sh.M SubWatch · By Shayan Monavari — Sh.M Labs"}
+  footer:"Sh.M-SubWatch · By Shayan Monavari — Sh.M"}
 };
 const perYear={weekly:52,monthly:12,yearly:1};
 const $=id=>document.getElementById(id);

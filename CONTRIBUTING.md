@@ -1,6 +1,6 @@
-# Contributing to Sh.M SubWatch
+# Contributing to Sh.M-SubWatch
 
-Thanks for your interest in improving Sh.M SubWatch.
+Thanks for your interest in improving Sh.M-SubWatch.
 
 ## Getting started
 
